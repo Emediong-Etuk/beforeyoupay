@@ -1,31 +1,41 @@
-# Demo video scripts
+# Demo videos
 
-**No video has been recorded.** Record these on the deployed site, after live search works. Use a large public business, show whatever results come back, and blur nothing except personal details in posts. If a search is slow, cut the wait and say on screen that you did.
+- [Pitch](videos/pitch.mp4), 1 minute 22 seconds ([captions](videos/pitch.srt))
+- [Technical walkthrough](videos/technical.mp4), 1 minute 39 seconds ([captions](videos/technical.srt))
 
-## Pitch (about 2 minutes)
+## How they were made
 
-| Time | Show | Say |
+- Recorded on 1 January 2027 in a real browser on the [live site](https://beforeyoupay-miya.onrender.com) and this repository's GitHub pages. A script moved the mouse.
+- Both videos use the same live search: Jumia, last 30 days. It took 53 seconds, and 2 of its 11 queries timed out. We kept that take. Nothing came from the cache.
+- Only the rest of the wait was cut, and both videos say so on screen.
+- The report's results were not edited. Usernames are hidden by the app itself.
+- The voice is AI-generated with [ElevenLabs](https://elevenlabs.io).
+
+## Pitch
+
+| Time | On screen | Narration |
 | --- | --- | --- |
-| 0:00 | Home page | You found a seller online. The price is good, and they want a deposit. Do you pay? |
-| 0:12 | Home page, cursor in the search box | The warning signs may already be public, but they're scattered across X and Reddit, mixed with posts about other people. |
-| 0:25 | Type the seller's name, add the username | BeforeYouPay does that search for you. Enter a name, and a username if you have one. No account, no wallet. |
-| 0:40 | Progress screen | The posts come from Data Universe, subnet 13 of Bittensor, where independent miners compete to return fresh public posts. |
-| 0:55 | Report overview | Here is the report. Problems and good experiences, side by side. |
-| 1:10 | One post, then the original | Every post has its date, its link, and the reason we think it's about this seller. |
-| 1:25 | A "Possible match" post | When we're not sure, we say so. Names are shared, and a wrong match can hurt an honest business. |
-| 1:40 | Warning text | There is no scam score. A post isn't proof, and silence isn't safety. |
-| 1:50 | Home page | Check the evidence before you send the money. BeforeYouPay. |
+| 0:00 | Home page | You found a seller online. The price is good, and they want payment first. Do you pay? |
+| 0:06 | Home page, search box | The warning signs may already be public. But they're scattered across X and Reddit, mixed in with posts about other people. |
+| 0:16 | Typing the name, username and website | BeforeYouPay does that search for you. Enter a name, and a username or website if you have one. No account. No wallet. |
+| 0:26 | Live search running | The posts come from Data Universe, subnet thirteen of Bittensor, where independent miners compete to supply public posts. This is a real, live search. |
+| 0:38 | Report overview | Here's the report. Problems, good experiences and neutral posts, side by side. And how many different accounts they came from. |
+| 0:48 | Details of one post | Every post has its date, a link to the original, and the reasons we think it's about this seller. |
+| 0:57 | Posts filtered to "Possible match" | When we're not sure, we say so, and leave the post out of the counts. Names are shared, and a wrong match can hurt an honest business. |
+| 1:07 | Report overview | There is no scam score. A post isn't proof, and silence isn't safety. So read the posts, then decide. |
+| 1:17 | Home page | Check the evidence before you send the money. BeforeYouPay. |
 
-## Technical walkthrough (about 2 minutes 30 seconds)
+## Technical walkthrough
 
-| Time | Show | Say |
+| Time | On screen | Narration |
 | --- | --- | --- |
-| 0:00 | Architecture diagram in the README | One Next.js app, one Postgres database, and one source of posts: SN13. |
-| 0:15 | Start a search, progress screen | The server plans up to eleven queries. Each problem word is paired with a positive one. |
-| 0:35 | Report, **Show every query** | This is every query, with its time, row count and a hash of the response. |
-| 0:55 | `src/lib/sn13/client.ts` | The client has a timeout, limited retries and strict parsing. The API accepts HTTP/2 only, so it has its own transport. |
-| 1:15 | Finding details | Matching uses readable rules. Here are the reasons for this one, and the words that set its topic. |
-| 1:35 | **Check the hash** | The hash shows that the report matches its manifest. It is not a blockchain transaction, and it can't make a post true. |
-| 1:55 | Technology page | These are measured numbers from this deployment. |
-| 2:10 | CI run on GitHub | Unit, integration, end-to-end and accessibility tests run on every push. |
-| 2:20 | Limits section | Coverage is partial, and the rules work best in English. Every report says what it doesn't know. |
+| 0:00 | Diagram, redrawn from the README | BeforeYouPay is one Next.js app, one Postgres database, and one source of posts: Bittensor subnet thirteen. |
+| 0:11 | The same search, still running | When a search starts, the server plans up to eleven queries for X and Reddit. Searches for problems are balanced with searches for good experiences. |
+| 0:22 | Show every query | Nothing is hidden. The report lists every query, with its time, its row count, and its result. If one fails, that shows too. |
+| 0:32 | `src/lib/sn13/client.ts` on GitHub | This is the client. It has a timeout, limited retries and strict parsing. The API only accepts HTTP/2, so it has its own transport. |
+| 0:44 | Reasons for one match | Matching uses readable rules, not a black box. Here are the reasons for this match, and for the topic it was given. |
+| 0:53 | Check the hash | This check shows that the stored report hasn't changed. It's a fingerprint, not a blockchain transaction, and it can't make a post true. |
+| 1:04 | Technology page | These numbers are measured on this deployment, failures included. |
+| 1:09 | A CI run on GitHub | Unit, integration, and browser tests, with accessibility checks, run on every push. |
+| 1:16 | `docs/EVALUATION.md` on GitHub | We also tested it on real posts. In the final test, all twenty-nine clear matches were the right seller. But it caught only three of seven complaints, and none of the praise. |
+| 1:30 | Report overview | So the counts are a starting point, not a verdict. Coverage is partial, and every report says what it doesn't know. |

@@ -1,0 +1,84 @@
+1
+00:00:00,350 --> 00:00:02,173
+You found a seller online.
+
+2
+00:00:02,173 --> 00:00:06,310
+The price is good, and they want payment first. Do you pay?
+
+3
+00:00:07,261 --> 00:00:10,051
+The warning signs may already be public.
+
+4
+00:00:10,051 --> 00:00:15,771
+But they're scattered across X and Reddit, mixed in with posts about other people.
+
+5
+00:00:16,723 --> 00:00:19,573
+BeforeYouPay does that search for you.
+
+6
+00:00:19,573 --> 00:00:23,773
+Enter a name, and a username or website if you have one.
+
+7
+00:00:23,773 --> 00:00:25,423
+No account. No wallet.
+
+8
+00:00:26,371 --> 00:00:31,134
+The posts come from Data Universe, subnet 13 of Bittensor,
+
+9
+00:00:31,134 --> 00:00:35,732
+where independent miners compete to supply public posts.
+
+10
+00:00:35,732 --> 00:00:38,031
+This is a real, live search.
+
+11
+00:00:38,981 --> 00:00:40,300
+Here's the report.
+
+12
+00:00:40,300 --> 00:00:44,620
+Problems, good experiences and neutral posts, side by side.
+
+13
+00:00:44,620 --> 00:00:48,061
+And how many different accounts they came from.
+
+14
+00:00:49,014 --> 00:00:52,854
+Every post has its date, a link to the original,
+
+15
+00:00:52,854 --> 00:00:56,694
+and the reasons we think it's about this seller.
+
+16
+00:00:57,647 --> 00:01:02,675
+When we're not sure, we say so, and leave the post out of the counts.
+
+17
+00:01:02,675 --> 00:01:07,337
+Names are shared, and a wrong match can hurt an honest business.
+
+18
+00:01:08,290 --> 00:01:10,247
+There is no scam score.
+
+19
+00:01:10,247 --> 00:01:14,074
+A post isn't proof, and silence isn't safety.
+
+20
+00:01:14,074 --> 00:01:16,710
+So read the posts, then decide.
+
+21
+00:01:17,662 --> 00:01:21,862
+Check the evidence before you send the money. BeforeYouPay.
+

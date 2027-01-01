@@ -1,0 +1,84 @@
+1
+00:00:00,350 --> 00:00:08,357
+BeforeYouPay is one Next.js app, one Postgres database, and one source of posts:
+
+2
+00:00:08,357 --> 00:00:10,360
+Bittensor subnet 13.
+
+3
+00:00:11,309 --> 00:00:16,787
+When a search starts, the server plans up to 11 queries for X and Reddit.
+
+4
+00:00:16,787 --> 00:00:22,040
+Searches for problems are balanced with searches for good experiences.
+
+5
+00:00:22,990 --> 00:00:24,278
+Nothing is hidden.
+
+6
+00:00:24,278 --> 00:00:29,644
+The report lists every query, with its time, its row count, and its result.
+
+7
+00:00:29,644 --> 00:00:31,720
+If one fails, that shows too.
+
+8
+00:00:32,672 --> 00:00:34,342
+This is the client.
+
+9
+00:00:34,342 --> 00:00:39,001
+It has a timeout, limited retries and strict parsing.
+
+10
+00:00:39,001 --> 00:00:44,012
+The API only accepts HTTP/2, so it has its own transport.
+
+11
+00:00:44,963 --> 00:00:48,271
+Matching uses readable rules, not a black box.
+
+12
+00:00:48,271 --> 00:00:53,163
+Here are the reasons for this match, and for the topic it was given.
+
+13
+00:00:54,114 --> 00:00:58,131
+This check shows that the stored report hasn't changed.
+
+14
+00:00:58,131 --> 00:01:03,974
+It's a fingerprint, not a blockchain transaction, and it can't make a post true.
+
+15
+00:01:04,928 --> 00:01:08,748
+These numbers are measured on this deployment, failures included.
+
+16
+00:01:09,700 --> 00:01:16,110
+Unit, integration, and browser tests, with accessibility checks, run on every push.
+
+17
+00:01:17,064 --> 00:01:19,665
+We also tested it on real posts.
+
+18
+00:01:19,665 --> 00:01:24,705
+In the final test, all 29 clear matches were the right seller.
+
+19
+00:01:24,705 --> 00:01:29,664
+But it caught only 3 of 7 complaints, and none of the praise.
+
+20
+00:01:30,616 --> 00:01:33,984
+So the counts are a starting point, not a verdict.
+
+21
+00:01:33,984 --> 00:01:38,296
+Coverage is partial, and every report says what it doesn't know.
+

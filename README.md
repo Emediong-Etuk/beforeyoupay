@@ -36,6 +36,14 @@ Both screenshots show a real report from SN13 data:
 | --- | --- |
 | ![Report about Jumia](docs/screenshots/report.png) | ![Details of one post](docs/screenshots/finding.png) |
 
+## Videos
+
+| Pitch (1:22) | Technical walkthrough (1:39) |
+| --- | --- |
+| [![Watch the pitch](docs/videos/pitch.jpg)](docs/videos/pitch.mp4) | [![Watch the technical walkthrough](docs/videos/technical.jpg)](docs/videos/technical.mp4) |
+
+Recorded on the live site on 1 January 2027, with one real search. Only the wait was cut, and the videos say so. The voice is AI-generated with [ElevenLabs](https://elevenlabs.io). [Transcript and details](docs/DEMO_SCRIPT.md).
+
 ## How it uses SN13
 
 ```mermaid
@@ -119,7 +127,6 @@ More in [Security](docs/SECURITY.md) and [Data retention](docs/DATA_RETENTION.md
 - Fixed word rules sort the posts. They miss many complaints and most praise, and work only in English.
 - SN13 often gives no answer for rarely mentioned sellers. The app says so, and does not treat it as good news.
 - A server restart interrupts a running search.
-- No demo video has been recorded. There are [scripts](docs/DEMO_SCRIPT.md) for two.
 
 [Methodology](docs/METHODOLOGY.md) explains every rule.
 
