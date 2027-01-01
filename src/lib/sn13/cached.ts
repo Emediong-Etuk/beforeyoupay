@@ -28,9 +28,12 @@ export async function executeQuery(provider: SocialSearchProvider, query: Planne
     ...base, completedAt: new Date().toISOString(), ...extra,
   });
   const key = cacheKey(query);
+  const ttl = env().CACHE_TTL_HOURS;
 
-  const hit = await db().query<{ response: Sn13Result }>("select response from provider_cache where cache_key = $1 and expires_at > now()", [key]);
-  const cached = hit.rows[0]?.response;
+  const hit = ttl > 0
+    ? await db().query<{ response: Sn13Result }>("select response from provider_cache where cache_key = $1 and expires_at > now()", [key])
+    : null;
+  const cached = hit?.rows[0]?.response;
   if (cached) {
     return {
       records: cached.records, attempts: 0, httpStatus: cached.httpStatus, meta: cached.meta,
@@ -46,7 +49,6 @@ export async function executeQuery(provider: SocialSearchProvider, query: Planne
     const budget = await consume("sn13:daily", env().SN13_DAILY_REQUEST_BUDGET, 86_400);
     if (!budget.allowed) throw new ProviderError("budget_exhausted", "The daily SN13 request budget is used up");
     const result = await provider.search(query);
-    const ttl = env().CACHE_TTL_HOURS;
     if (ttl > 0) {
       await db().query(
         `insert into provider_cache (cache_key, response, expires_at) values ($1, $2, now() + make_interval(hours => $3))

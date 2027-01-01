@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Public Sans Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Public Sans Variable", system-ui, sans-serif;
+  --color-paper: #f4f5f1;
+  --color-card: #ffffff;
+  --color-ink: #16201b;
+  --color-soft: #4c5852;
+  --color-line: #d5dad2;
+  --color-edge: #7d8982;
+  --color-accent: #1b38b8;
+  --color-accent-dark: #142a8c;
+  --color-accent-wash: #e9edfb;
+  --color-problem: #9c3412;
+  --color-problem-wash: #fbece4;
+  --color-positive: #17633f;
+  --color-positive-wash: #e3f2e9;
+  --color-mixed: #74520a;
+  --color-mixed-wash: #f8efd6;
+  --color-neutral-wash: #ebeee9;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); scroll-padding-top: 5rem; }
+  body { font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 650; line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
+  button:not(:disabled), summary, select { cursor: pointer; }
+  dialog::backdrop { background: rgb(22 32 27 / 0.45); }
+}
+
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 font-semibold transition-colors disabled:opacity-60; }
+@utility btn-primary { @apply btn bg-accent text-white hover:bg-accent-dark; }
+@utility btn-quiet { @apply btn border border-edge bg-card text-ink hover:bg-neutral-wash; }
+@utility link { @apply font-medium text-accent underline decoration-accent/40 underline-offset-3 hover:decoration-accent; }
+@utility field { @apply min-h-12 w-full rounded-lg border border-edge bg-card px-3.5 text-ink placeholder:text-soft/80 aria-invalid:border-problem; }
+
+@layer components {
+  .prose-page { @apply max-w-[68ch] space-y-4; }
+  .prose-page h1 { @apply mb-6 text-4xl sm:text-5xl; }
+  .prose-page h2 { @apply mt-12 mb-3 text-2xl; }
+  .prose-page ul { @apply list-disc space-y-1.5 pl-5; }
+  .prose-page ol { @apply list-decimal space-y-1.5 pl-5; }
+  .prose-page a { @apply link; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
