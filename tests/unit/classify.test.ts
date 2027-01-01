@@ -29,6 +29,7 @@ describe("classification", () => {
     ["Are there any runners you can recommend", "neutral"],
     ["I cancelled my order because I found it elsewhere", "neutral"],
     ["I cancelled my order yesterday", "neutral"],
+    ["I bought it there, I hope it’s not fake", "neutral"],
   ])("%s → %s", (text, expected) => expect(signal(text)).toBe(expected));
 });
 

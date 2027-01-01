@@ -70,6 +70,8 @@ export type ReportSummary = {
   /** Distinct author hashes among findings, and findings without a known author. Not a count of people. */
   distinctAuthors: number;
   unknownAuthors: number;
+  /** Distinct accounts behind the posts counted as problems. One upset buyer can post many times. */
+  problemAuthors: number;
   oldest: string | null;
   newest: string | null;
   last90Days: number;
@@ -203,6 +205,7 @@ export function summarize(grouped: GroupedFinding[], now: Date): ReportSummary {
     fromSeller: findings.filter((f) => f.fromSeller).length,
     distinctAuthors: new Set(authors.filter(Boolean)).size,
     unknownAuthors: authors.filter((a) => !a).length,
+    problemAuthors: new Set(authors.filter((a, i) => a && findings[i]!.signal === "problem" && !findings[i]!.match.needsReview)).size,
     oldest: dates[0] ?? null,
     newest: dates.at(-1) ?? null,
     last90Days: dates.filter((d) => d >= recent).length,

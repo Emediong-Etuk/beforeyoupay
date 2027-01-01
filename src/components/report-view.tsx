@@ -83,6 +83,7 @@ export function ReportView({ report, sha256, shared, isOwner, saved }: { report:
                 {summary.unknownAuthors > 0 && ` and ${plural(summary.unknownAuthors, "post")} with no account given`}
                 {processing.duplicatesGrouped > 0 && `, after grouping ${plural(processing.duplicatesGrouped, "repost or copy", "reposts and copies")}`}.
                 {summary.oldest && ` The oldest is from ${formatDate(summary.oldest)}, the newest from ${formatDate(summary.newest)}, and ${summary.last90Days} ${summary.last90Days === 1 ? "is" : "are"} from the last 90 days.`}
+                {summary.bySignal.problem > 1 && summary.problemAuthors > 0 && ` The ${summary.bySignal.problem} problem posts come from ${plural(summary.problemAuthors, "account")}.`}
                 {review > 0 && review < summary.findings && ` The counts by type and topic leave out ${plural(review, "post")} that may be about someone else.`}
               </p>
             </div>

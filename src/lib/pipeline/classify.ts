@@ -70,7 +70,7 @@ const PROMOTION = /\b(?:dm (?:me|us|to order|for)|send (?:a )?dm|link in (?:my )
 const QUESTION = /\b(?:has any(?:one|body)|anyone (?:here |ever )?(?:tried|used|bought|ordered|know)|is (?:\S+ ){1,4}(?:legit|a scam|safe|reliable|real|trustworthy|fake)|are (?:they|these people|these guys) (?:legit|reliable|safe)|should i (?:buy|order|trust)|can i trust|how (?:do|can|long|does)|does any(?:one|body)|what(?:['’]s| is) the best|recommendations?)\b[^.!\n]*\?/i;
 /** "Would you recommend it?" and "will they refund me?" ask about an experience. They don't report one. */
 const ASKING = /\b(?:(?:would|will|can|do|could) (?:you|u|y['’]?all|they|anyone|someone)|(?:any|some|runners?|shops?|sellers?|stores?|places?|sites?) (?:\w+ )?you|please|pls|kindly)\s*$/i;
-const HYPOTHETICAL = /\b(?:if|in case|unless|whether|when(?:ever)?) (?:\S+ ){0,6}$/i;
+const HYPOTHETICAL = /\b(?:hop(?:e|ing)|if|in case|unless|whether|when(?:ever)?) (?:\S+ ){0,6}$/i;
 
 const LONG_POST = 400;
 const NEAR_MENTION = 250;

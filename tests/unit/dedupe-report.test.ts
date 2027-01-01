@@ -64,7 +64,7 @@ describe("report assembly", () => {
   });
   it("counts posts and known authors separately", () => {
     const s = summarize(build().grouped, now);
-    expect(s).toMatchObject({ findings: 2, distinctAuthors: 2, unknownAuthors: 0, bySignal: { problem: 1, positive: 1 }, last90Days: 2 });
+    expect(s).toMatchObject({ findings: 2, distinctAuthors: 2, unknownAuthors: 0, problemAuthors: 1, bySignal: { problem: 1, positive: 1 }, last90Days: 2 });
   });
   it("never calls a seller a scammer, whatever the post says", () => {
     const scam = record("Zulakart are thieves, total scam, confirmed fraud");
