@@ -54,7 +54,7 @@ export class ProviderError extends Error {
   constructor(
     readonly code: ProviderErrorCode,
     message: string,
-    readonly details: { httpStatus?: number; attempts?: number; latencyMs?: number; providerRequestId?: string | null } = {},
+    readonly details: { httpStatus?: number; attempts?: number; latencyMs?: number; providerRequestId?: string | null; shape?: string } = {},
   ) {
     super(message);
     this.name = "ProviderError";

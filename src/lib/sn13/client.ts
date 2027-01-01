@@ -124,7 +124,11 @@ export class Sn13Client implements SocialSearchProvider {
       throw new ProviderError("invalid_response", "SN13 sent a response that is not JSON", details);
     }
     const parsed = envelope.safeParse(json);
-    if (!parsed.success || !hasEnvelope(json)) throw new ProviderError("invalid_response", "SN13 sent an unexpected response shape", details);
+    if (!parsed.success || !hasEnvelope(json)) {
+      // Field names and size only, so an unknown shape can be diagnosed without logging content.
+      const shape = `${body.length} bytes, fields: ${json && typeof json === "object" ? Object.keys(json).slice(0, 10).join(",") || "none" : typeof json}`;
+      throw new ProviderError("invalid_response", "SN13 sent an unexpected response shape", { ...details, shape });
+    }
     if (parsed.data.status && parsed.data.status.toLowerCase() !== "success") {
       throw new ProviderError("unavailable", "SN13 reported an error for this query", details);
     }
