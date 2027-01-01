@@ -1,12 +1,13 @@
 # Demo videos
 
-- [Pitch](videos/pitch.mp4), 1 minute 22 seconds ([captions](videos/pitch.srt))
-- [Technical walkthrough](videos/technical.mp4), 1 minute 39 seconds ([captions](videos/technical.srt))
+- [Pitch](https://beforeyoupay-miya.onrender.com/videos/pitch.mp4), 1 minute 22 seconds ([captions](videos/pitch.srt))
+- [Technical walkthrough](https://beforeyoupay-miya.onrender.com/videos/technical.mp4), 1 minute 39 seconds ([captions](videos/technical.srt))
 
 ## How they were made
 
 - Recorded on 1 January 2027 in a real browser on the [live site](https://beforeyoupay-miya.onrender.com) and this repository's GitHub pages. A script moved the mouse.
 - Both videos use the same live search: Jumia, last 30 days. It took 53 seconds, and 2 of its 11 queries timed out. We kept that take. Nothing came from the cache.
+- The video files are in `public/videos`, and the app serves them.
 - Only the rest of the wait was cut, and both videos say so on screen.
 - The report's results were not edited. Usernames are hidden by the app itself.
 - The voice is AI-generated with [ElevenLabs](https://elevenlabs.io).

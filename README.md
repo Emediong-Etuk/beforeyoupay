@@ -40,7 +40,7 @@ Both screenshots show a real report from SN13 data:
 
 | Pitch (1:22) | Technical walkthrough (1:39) |
 | --- | --- |
-| [![Watch the pitch](docs/videos/pitch.jpg)](docs/videos/pitch.mp4) | [![Watch the technical walkthrough](docs/videos/technical.jpg)](docs/videos/technical.mp4) |
+| [![Watch the pitch](docs/videos/pitch.jpg)](https://beforeyoupay-miya.onrender.com/videos/pitch.mp4) | [![Watch the technical walkthrough](docs/videos/technical.jpg)](https://beforeyoupay-miya.onrender.com/videos/technical.mp4) |
 
 Recorded on the live site on 1 January 2027, with one real search. Only the wait was cut, and the videos say so. The voice is AI-generated with [ElevenLabs](https://elevenlabs.io). [Transcript and details](docs/DEMO_SCRIPT.md).
 
