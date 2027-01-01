@@ -7,7 +7,9 @@ import { sn13Fetch } from "./transport.ts";
 export const SN13_ENDPOINT = "https://constellation.api.cloud.macrocosmos.ai/sn13.v1.Sn13Service/OnDemandData";
 const daysAgo = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
 
-const queries = () => ({
+export type SampleQuery = { source: "X" | "Reddit"; keywords: string[]; keyword_mode: "any" | "all"; start_date: string; end_date?: string; limit: number };
+
+const queries = (): Record<string, SampleQuery> => ({
   "known-business-x": { source: "X", keywords: ["Jumia"], keyword_mode: "any", start_date: daysAgo(30), limit: 10 },
   "seller-handle-x": { source: "X", keywords: ["@JumiaNigeria"], keyword_mode: "any", start_date: daysAgo(90), limit: 10 },
   "delivery-complaint-x": { source: "X", keywords: ["Jumia", "delivery"], keyword_mode: "all", start_date: daysAgo(365), limit: 10 },
@@ -34,9 +36,9 @@ export function sanitise(value: unknown, name = ""): unknown {
 
 export type Sample = { name: string; request: object; httpStatus: number | null; latencyMs: number; rows: number; responseSha256: string | null; response?: unknown; error?: string };
 
-export async function runSamples(apiKey: string, timeoutMs: number, doFetch: typeof fetch = sn13Fetch): Promise<Sample[]> {
-  return Promise.all(Object.entries(queries()).map(async ([name, query]): Promise<Sample> => {
-    const request = { usernames: [], ...query, end_date: new Date().toISOString() };
+export async function runSamples(apiKey: string, timeoutMs: number, custom?: SampleQuery[], doFetch: typeof fetch = sn13Fetch): Promise<Sample[]> {
+  return Promise.all(Object.entries(custom ? Object.fromEntries(custom.map((q, i) => [`custom-${i + 1}`, q])) : queries()).map(async ([name, query]): Promise<Sample> => {
+    const request = { usernames: [], end_date: new Date().toISOString(), ...query };
     const started = Date.now();
     const base = { name, request };
     try {
