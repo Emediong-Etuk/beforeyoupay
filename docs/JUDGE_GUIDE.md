@@ -2,20 +2,18 @@
 
 **In one minute.** People lose money to unfamiliar online sellers because complaints are scattered across platforms. BeforeYouPay turns a seller's name into one report of public posts, good and bad, each with its date, its link and how sure the match is. It shows evidence and never calls anyone a scammer.
 
-> **Status:** live search needs a Macrocosmos API key on the deployment. If the site shows a banner saying that live search is not connected, steps 2 to 7 cannot be shown yet.
-
 ## Try it
 
 Open https://beforeyoupay-miya.onrender.com. The free server sleeps when idle, so the first page can take about a minute. For a guided version, choose **Judge tour** at the bottom of any page.
 
 1. On the home page, enter a well-known shop, for example *Jumia*, and choose **Check this seller**.
 2. Add a username or website if you know it. Choose **Search public posts**.
-3. Watch the progress. "3 of 9 queries answered" counts real SN13 requests, read from the database.
+3. Watch the progress. A search takes 15 seconds to about a minute. "3 of 11 queries answered" counts real SN13 requests, read from the database.
 4. In the report, compare problems and good experiences. There is no score.
 5. Open **Details** on a post to see why it matched. Then open the original.
 6. Look for **Possible match** posts. These may be about someone else, and the report says so.
 7. Under **How this report was made**, open the list of queries and choose **Check the hash**.
-8. Search for a made-up name. The report says that finding nothing does not mean a seller is safe.
+8. Search for a made-up name. SN13 gives no answer, and the app says that this does not mean the seller is safe.
 
 ## Questions you may have
 
@@ -27,4 +25,4 @@ Open https://beforeyoupay-miya.onrender.com. The free server sleeps when idle, s
 
 **What is decentralised?** Miners collect posts and validators check samples. The Macrocosmos API and this app are ordinary centralised services.
 
-**What is weakest?** Coverage of small sellers, languages other than English, and accuracy on real posts, which is [not yet measured](EVALUATION.md).
+**What is weakest?** Coverage of small sellers, languages other than English, and complaints that the word rules miss. The [evaluation](EVALUATION.md) has the numbers, good and bad.

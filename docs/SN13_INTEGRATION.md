@@ -2,14 +2,14 @@
 
 ## Status
 
-**No successful live query yet.** The endpoint is reachable and the request format follows the official documentation, but no answer with real posts has been received. Until that happens, this project must not be described as SN13-powered. This section is updated when it changes.
+**Working with real data since 1 January 2027.** The deployed app gets posts from X and Reddit through this endpoint.
 
 | Check | Result |
 | --- | --- |
 | Official documentation read | Yes, 1 January 2027 |
-| Endpoint answers | Yes. An invalid key gives an authentication error (below) |
-| Real query with a valid key | Not done |
-| Sanitised real response saved | Not done |
+| Real queries with a valid key | Yes, from the deployed app |
+| Sanitised real response | [`sn13-live-2027-01-01.json`](samples/sn13-live-2027-01-01.json) |
+| Accuracy on real posts | [Evaluation](EVALUATION.md) |
 
 ## Access method
 
@@ -54,12 +54,26 @@ There is no nested AND/OR, so "name AND (refund OR delivery)" takes one query pe
 
 ## Response
 
-The documentation shows `data`, a list of rows. The [official examples](https://github.com/macrocosm-os/sn13-data-universe-api-examples) also show `status` and `meta`. We accept both forms.
+A live answer is `{"data": [...]}` with no `status` or `meta`. The [official examples](https://github.com/macrocosm-os/sn13-data-universe-api-examples) show those too, so we accept both forms. Fields seen in live rows:
 
-- **X:** `uri`, `datetime`, `content` or `text`, `tweet{id, like_count, retweet_count, reply_count, view_count, is_retweet}`, `user{username, ...}`
-- **Reddit:** `id`, `url`, `title`, `body`, `communityName`, `score`, `num_comments`, `username`, `createdAt`
+- **X:** `uri`, `datetime`, `source`, `text`, `media`, `tweet{id, like_count, retweet_count, reply_count, quote_count, view_count, conversation_id, language, is_reply, is_quote, ...}`, `user{username, display_name, followers_count, ...}`
+- **Reddit:** `id`, `uri`, `title`, `body`, `communityName`, `datetime`, `dataType`, `score`, `num_comments`, `username`
 
-These come from documentation and source code, not yet from a live response. Rows that lack an ID or text, or come from the wrong platform, are dropped and counted. A missing field is never filled in.
+Rows that lack an ID or text, or come from the wrong platform, are dropped and counted. A missing field is never filled in.
+
+## How it behaves in practice
+
+Observed on 1 January 2027 with our own queries. None of this is in the documentation, and it may change.
+
+| What we saw | What we do |
+| --- | --- |
+| Answers took about 8 to 41 seconds. None arrived between 42 and 80 seconds | Stop waiting at 60 seconds and send all queries at once |
+| Queries that SN13 can't satisfy get no answer for about 122 seconds, then an empty `{}` | Count them as failed |
+| The same happened for names that do have posts, when more posts were asked for than it found | Ask for 15 posts in most queries, and 40 in two extra ones |
+| On Reddit, `["r/all", name]` answered with `any` but never with `all` | Use `any` there. Pairs leave out the community |
+| On X, asking for 100 or more posts over a year usually failed | Keep requests small |
+
+**An empty answer does not mean "no posts".** SN13 gives the same `{}` for a name nobody uses and for a name with posts. So when every query fails, the app says that SN13 had no answer. It never says that there is nothing about the seller.
 
 ## Errors
 
@@ -68,18 +82,18 @@ These come from documentation and source code, not yet from a live response. Row
 | HTTP 500 with `authentication failed` | Treat as a rejected key. Seen live with an invalid key |
 | 401, 403 | Rejected key, no retry |
 | 402, or a message about credits or quota | Out of credit, no retry |
-| 429, 5xx, connection lost | Up to 3 attempts with growing, random delays, inside one 75-second limit |
-| Timeout | No retry. The report is marked incomplete |
+| 429, 5xx, connection lost | Up to 3 attempts with growing, random delays, inside one 60-second limit |
+| Timeout, or an empty `{}` | No retry. The report is marked incomplete |
 | `status` other than `success`, or an unknown shape | Failed query |
 
 If some queries fail, the report says it is incomplete. If all fail, there is no report. No other data source is used.
 
 ## Limits, cost and freshness
 
-- **Rate limits:** none found in the documentation. We cap ourselves at 3 queries at a time per search and 600 a day.
+- **Rate limits:** none found in the documentation. One search sends up to 11 queries at once, and we cap ourselves at 600 a day.
 - **Price:** the pages we read give no price. Web search results mention $0.15 per 1,000 records, which we could not confirm. `SN13_USD_PER_1K_RECORDS` sets the figure used for the cost estimate. Check your own billing page.
 - **Free credit:** the examples repository mentions $5 on sign-up. We have not confirmed that it still applies.
-- **Freshness:** miners earn nothing for stored data older than 30 days. Macrocosmos [warns](https://datauniverse.macrocosmos.ai/docs/openclaw-skills/) that rare keywords can time out. Small sellers are rare keywords, so expect empty or incomplete reports.
+- **Freshness:** miners earn nothing for stored data older than 30 days. Macrocosmos [warns](https://datauniverse.macrocosmos.ai/docs/openclaw-skills/) that rare keywords can time out. We saw this too: small sellers are rare keywords, so expect incomplete reports or no answer.
 
 ## Run the check yourself
 

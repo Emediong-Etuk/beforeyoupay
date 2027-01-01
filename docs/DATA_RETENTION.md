@@ -12,6 +12,6 @@
 
 Expired data is deleted after each search and on each watchlist run. On a site with no traffic and no schedule, deletion waits for the next one. Database backups can keep deleted data a little longer, depending on the database plan.
 
-**Never stored:** usernames, display names, biographies and pictures of people who post; raw SN13 responses (only their hash); names, email addresses or wallets of users. Email addresses and phone or account numbers are removed from excerpts.
+**Never stored:** usernames, display names, biographies and pictures of people who post; raw SN13 responses (only their hash); names, email addresses or wallets of users. Email addresses, phone or account numbers, and usernames other than the seller's or a lookalike are removed from excerpts.
 
 **Delete on request:** the Privacy page deletes everything linked to the browser at once. An owner can also delete a single report. If a post is deleted from X or Reddit, its excerpt stays in existing reports until they expire.

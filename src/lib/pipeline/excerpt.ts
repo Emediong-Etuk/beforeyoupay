@@ -7,9 +7,15 @@ export function redactPersonal(text: string): string {
     .replace(/(?<![\w/.#-])\+?\d(?:[\s().-]?\d){8,15}(?![\w/-])/g, "[number removed]");
 }
 
+/** Usernames in a post usually belong to other customers. Only the seller's and lookalikes of it are kept. */
+export function hideUsernames(text: string, keep: (handle: string) => boolean): string {
+  return text.replace(/(?<![\w.])@(\w[\w.]{0,48}\w)|(?<![\w/])\/?u\/([\w-]{3,20})/g, (whole, x?: string, reddit?: string) =>
+    keep((x ?? reddit ?? "").toLowerCase()) ? whole : "[username hidden]");
+}
+
 /** Keeps the start of the post, or the part around the matched words when they come later. */
-export function makeExcerpt(title: string | null, text: string, around: (string | null)[]): { text: string; truncated: boolean } {
-  const full = redactPersonal([title, text].filter(Boolean).join("\n\n"));
+export function makeExcerpt(title: string | null, text: string, around: (string | null)[], keep: (handle: string) => boolean = () => false): { text: string; truncated: boolean } {
+  const full = hideUsernames(redactPersonal([title, text].filter(Boolean).join("\n\n")), keep);
   if (full.length <= MAX) return { text: full, truncated: false };
   const lower = full.toLowerCase();
   const at = around

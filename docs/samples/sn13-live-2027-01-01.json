@@ -1,0 +1,98 @@
+{
+  "note": "Real SN13 answers, received by the deployed app. Shortened to the first row of each. Names, usernames, user IDs, pictures and contact details were removed. responseSha256 is the hash of the full original answer.",
+  "ranAt": "2027-01-01T20:02:50.259Z",
+  "samples": [
+    {
+      "name": "known-business-x",
+      "request": {
+        "usernames": [],
+        "source": "X",
+        "keywords": [
+          "Jumia"
+        ],
+        "keyword_mode": "any",
+        "start_date": "2026-12-02T20:02:50.259Z",
+        "limit": 10,
+        "end_date": "2027-01-01T20:02:50.260Z"
+      },
+      "httpStatus": 200,
+      "latencyMs": 8678,
+      "responseSha256": "7570e58ebe9220defd947ec5fc0cbc6709612524e101872dbe1280d2d0ce6791",
+      "rows": 10,
+      "response": {
+        "data": [
+          {
+            "datetime": "2027-01-01T17:58:00Z",
+            "media": null,
+            "source": "x",
+            "text": "Great list — flax and chia are the clear  heavyweights.\n\nPractical tips:\n\n•  Grind flaxseeds (whole ones mostly pass through undigested, so you miss the omega-3s).\n•  Soak chia seeds 15–20 min so they form a gel and nutrients are better absorbed.\n•  Easy local uses: stir ground flax into morning uji, sprinkle on yogurt/salads, or add soaked chia gel to smoothies, porridge, or even stews.\n\nThese are available on Jumia and local Nairobi health stores (flax is usually the more affordable option).",
+            "tweet": {
+              "bookmark_count": 0,
+              "conversation_id": "2139058573187432525",
+              "hashtags": [],
+              "id": "2139058573187432525",
+              "is_quote": true,
+              "is_reply": false,
+              "language": "en",
+              "like_count": 0,
+              "quote_count": 0,
+              "quoted_tweet_id": "2138858741567291843",
+              "reply_count": 0,
+              "retweet_count": 0,
+              "view_count": 11
+            },
+            "uri": "https://x.com/[removed]/status/2139058573187432525",
+            "user": {
+              "display_name": "[removed]",
+              "followers_count": 2258,
+              "following_count": 2254,
+              "id": "[removed]",
+              "user_blue_verified": true,
+              "username": "[removed]",
+              "verified": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-subreddit-reddit",
+      "request": {
+        "usernames": [],
+        "source": "Reddit",
+        "keywords": [
+          "Jumia"
+        ],
+        "keyword_mode": "any",
+        "start_date": "2026-01-01T20:02:50.260Z",
+        "limit": 10,
+        "end_date": "2027-01-01T20:02:50.272Z"
+      },
+      "httpStatus": 200,
+      "latencyMs": 40846,
+      "responseSha256": "07f1a432f96db8c8fa247bc2fd104dacc03bed355eb580a121d727f352a29050",
+      "rows": 10,
+      "response": {
+        "data": [
+          {
+            "body": "&#x200B;\n\nI want to know whether shopping from these platforms recently as a Moroccan resident was generally a safe and reliable experience\n\nHave you ordered from any of these platforms recently?id like to hear about your actual experiences particularly regarding📍whether you received your orders without any problems or you experienced any difficulties with refunds or return\n\nBasically I'm looking for people who has been shopping normally from these platforms recently and can share their honest experience rating",
+            "communityName": "r/Morocco",
+            "dataType": "post",
+            "datetime": "2027-01-01T13:48:11Z",
+            "id": "t3_1yyurne",
+            "is_nsfw": false,
+            "media": null,
+            "num_comments": 5,
+            "parentId": null,
+            "score": 1,
+            "source": "reddit",
+            "title": "Temu , jumia and shein shoppers ( used these platforms recently ) I need your help",
+            "upvote_ratio": 1,
+            "uri": "https://www.reddit.com/r/Morocco/comments/1yyurne/temu_jumia_and_shein_shoppers_used_these/",
+            "username": "[removed]"
+          }
+        ]
+      }
+    }
+  ]
+}

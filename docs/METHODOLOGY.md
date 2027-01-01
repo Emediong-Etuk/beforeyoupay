@@ -1,10 +1,10 @@
 # Methodology
 
-Rules version `rules-1.0.0`, recorded in every report. The code is in [`src/lib/pipeline`](../src/lib/pipeline).
+Rules version `rules-1.3.0`, recorded in every report. The code is in [`src/lib/pipeline`](../src/lib/pipeline).
 
 ## Queries
 
-Up to 9 queries per search: the name on X, the name on Reddit, the username and website if given, then pairs. Each pair has one problem word and one positive word: *refund* and *recommend*, *fake* and *received*. If the limit cuts the plan short, it cuts whole pairs, so a search never turns negative-only.
+Up to 11 queries per search: the name on X, the name on Reddit, the username and website if given, then pairs, then two that ask for more posts. Each pair has one problem word and one positive word: *refund* and *recommend*, *fake* and *received*. If the limit cuts the plan short, it cuts whole pairs, so a search never turns negative-only. If more queries of one kind fail, the report says which side may be undercounted.
 
 ## Is the post about this seller?
 
@@ -13,8 +13,8 @@ Checked in this order:
 | Result | Rule |
 | --- | --- |
 | Confirmed | Contains the exact username or website, or was written by that account |
-| Likely | Contains the exact name, and the name is distinctive or the location or product also appears |
-| Possible | The name is common or part of a longer name, or a similar but different username appears |
+| Likely | Contains the exact name, the name is distinctive, and words about shopping are near it. Or the location or product you gave also appears |
+| Possible | The name is common, part of a longer name, or has nothing about shopping near it. Or a similar but different username appears |
 | Uncertain | Contains the words of the name, but apart |
 | Left out | None of these. The report gives the number |
 
@@ -22,7 +22,7 @@ A similar name never counts as the same seller. Possible and uncertain posts are
 
 ## What does the post say?
 
-Word patterns assign delivery, refund or payment, product quality, suspicious account, good purchase, or other. The words that triggered a topic are shown. Negations ("not a scam"), conditions ("if it never arrives"), questions, adverts and the seller's own posts do not count as experiences.
+Word patterns assign delivery, refund or payment, product quality, suspicious account, good purchase, or other. The words that triggered a topic are shown. In a long post they must be near the seller's name. Negations ("not a scam"), conditions ("if it never arrives"), questions, adverts and the seller's own posts do not count as experiences.
 
 A bare allegation such as "scam!" is shown as an unverified allegation under "Other or unclear". The app never repeats it as its own claim.
 
@@ -34,12 +34,17 @@ Reposts and texts at least 80% alike, compared by three-word sequences, are show
 
 There is no safety or scam score. Counts by type and topic leave out possible and uncertain matches, because those posts may be about someone else. Counts are counts of posts, not of people, victims or proven events.
 
+## Excerpts
+
+An excerpt holds at most 600 characters. Email addresses, phone and account numbers, and usernames other than the seller's or a lookalike are hidden.
+
 ## Fingerprint
 
 The report is stored as canonical JSON (sorted keys, no spaces). Its SHA-256 hash is in the manifest, and the **Check the hash** button recomputes it in the browser. This shows that the report matches its manifest. Both come from this app, so it does not protect against the operator replacing both, and it says nothing about whether a post is true.
 
 ## Limits
 
+- **The rules miss many complaints.** See the [evaluation](EVALUATION.md). Missed ones are shown as neutral, so read those too.
 - English patterns only. Other languages mostly land in "Other or unclear".
 - X and Reddit only. Many small sellers work on Instagram, Facebook or WhatsApp.
 - Sarcasm, slang and context are sometimes misread.

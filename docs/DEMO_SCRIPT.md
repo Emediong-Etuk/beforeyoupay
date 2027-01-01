@@ -21,7 +21,7 @@
 | Time | Show | Say |
 | --- | --- | --- |
 | 0:00 | Architecture diagram in the README | One Next.js app, one Postgres database, and one source of posts: SN13. |
-| 0:15 | Start a search, progress screen | The server plans up to nine queries. Each problem word is paired with a positive one. |
+| 0:15 | Start a search, progress screen | The server plans up to eleven queries. Each problem word is paired with a positive one. |
 | 0:35 | Report, **Show every query** | This is every query, with its time, row count and a hash of the response. |
 | 0:55 | `src/lib/sn13/client.ts` | The client has a timeout, limited retries and strict parsing. The API accepts HTTP/2 only, so it has its own transport. |
 | 1:15 | Finding details | Matching uses readable rules. Here are the reasons for this one, and the words that set its topic. |

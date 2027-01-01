@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { canonicalJson } from "@/lib/pipeline/canonical";
 import { groupDuplicates } from "@/lib/pipeline/dedupe";
-import { makeExcerpt, redactPersonal } from "@/lib/pipeline/excerpt";
+import { hideUsernames, makeExcerpt, redactPersonal } from "@/lib/pipeline/excerpt";
 import { groupFindings, reviewRecords, summarize } from "@/lib/pipeline/report";
 import { record, seller } from "../helpers";
 
@@ -86,4 +86,8 @@ describe("canonical hashing", () => {
     expect(sealReport({ ...payload, searchId: "z" } as never).sha256).not.toBe(sealed.sha256);
     expect(sealed.manifest.onChain.transaction).toBeNull();
   });
+});
+
+it("hides usernames that are not the seller's", () => {
+  expect(hideUsernames("Hello @some_buyer, thanks. @zulakart u/buyer99 a@b", (h) => h === "zulakart")).toBe("Hello [username hidden], thanks. @zulakart [username hidden] a@b");
 });

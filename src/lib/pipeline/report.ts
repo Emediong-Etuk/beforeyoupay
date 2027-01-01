@@ -2,7 +2,7 @@ import type { Platform, SourceRecord } from "../sn13/types";
 import { CATEGORIES, classify, sellerMentions, describe, type Category, type CategoryHit, type Signal } from "./classify";
 import { contentKey, groupDuplicates } from "./dedupe";
 import { makeExcerpt } from "./excerpt";
-import { matchSeller, type Match, type MatchStatus } from "./match";
+import { isLookalike, matchSeller, type Match, type MatchStatus } from "./match";
 import type { Intent } from "./planner";
 import type { Seller } from "./seller";
 
@@ -150,7 +150,8 @@ export function groupFindings(seller: Seller, reviewed: ReviewedRecord[], newId:
   const groups = groupDuplicates(reviewed);
   const grouped = groups.map(({ lead, duplicates }): GroupedFinding => {
     const { record } = lead;
-    const excerpt = makeExcerpt(record.title, record.text, [seller.name, ...lead.categories.map((c) => c.evidence)]);
+    const excerpt = makeExcerpt(record.title, record.text, [seller.name, ...lead.categories.map((c) => c.evidence)],
+      (h) => seller.handle !== null && (h === seller.handle || isLookalike(seller.handle, h)));
     return {
       record,
       contentKey: contentKey(record),

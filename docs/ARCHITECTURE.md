@@ -18,7 +18,7 @@ flowchart LR
 ## A search, step by step
 
 1. `POST /api/v1/searches` checks the input, origin and limits, stores the search and returns its ID.
-2. The server continues after the response. It plans up to 9 queries, balanced between problem and positive words.
+2. The server continues after the response. It plans up to 11 queries, balanced between problem and positive words.
 3. Each query goes through the cache, the daily budget and the SN13 client. Its outcome is stored in `provider_requests`.
 4. Rules match posts to the seller, sort them by topic and group copies.
 5. The report is written in one transaction, as canonical JSON with its SHA-256 hash.
