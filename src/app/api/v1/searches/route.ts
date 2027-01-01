@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { env } from "@/lib/env";
 import { ApiError, assertSameOrigin, clientKey, handle, json, readJson } from "@/lib/http";
+import { notConfigured } from "@/lib/internal-auth";
 import { log } from "@/lib/log";
 import { searchInput, toSeller } from "@/lib/pipeline/seller";
 import { consume } from "@/lib/rate-limit";
@@ -12,7 +13,7 @@ export const POST = handle(async (request: Request) => {
   assertSameOrigin(request);
   const input = await readJson(request, searchInput);
   if (!isProviderConfigured()) {
-    throw new ApiError(503, "provider_not_configured", "Live search is not connected on this deployment, so no search was made.");
+    throw notConfigured();
   }
   const limit = env().GUEST_SEARCHES_PER_HOUR;
   const userId = await ensureUser();

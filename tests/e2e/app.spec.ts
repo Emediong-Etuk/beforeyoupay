@@ -171,7 +171,8 @@ test("the API rejects cross-site, malformed and oversized requests", async ({ re
   expect((await invalid.json()).error.fields).toMatchObject({ name: expect.any(String), website: expect.any(String) });
   expect((await request.get("/api/v1/reports/' or 1=1--")).status()).toBe(404);
   expect((await request.post("/api/v1/internal/monitor")).status()).toBe(401);
-  expect((await request.post("/api/v1/internal/monitor", { headers: { authorization: "Bearer e2e-monitor-token" } })).status()).toBe(200);
+  expect((await request.post("/api/v1/internal/monitor", { headers: { authorization: "Bearer e2e-monitor-token" } })).status()).toBe(202);
+  expect((await request.post("/api/v1/internal/sn13-sample")).status()).toBe(401);
 });
 
 test("pages send security headers", async ({ request }) => {

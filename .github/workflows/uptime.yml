@@ -20,4 +20,4 @@ jobs:
       - name: Check watchlist sellers that are due
         run: |
           if [ -z "$APP_URL" ] || [ -z "$MONITOR_TOKEN" ]; then echo "::warning::NOT RUN: APP_URL or MONITOR_TOKEN is not set."; exit 0; fi
-          curl --fail-with-body --silent --show-error --max-time 290 -X POST -H "Authorization: Bearer $MONITOR_TOKEN" "$APP_URL/api/v1/internal/monitor"
+          curl --fail-with-body --silent --show-error --max-time 90 -X POST -H "Authorization: Bearer $MONITOR_TOKEN" "$APP_URL/api/v1/internal/monitor"

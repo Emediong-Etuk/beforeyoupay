@@ -2,6 +2,7 @@ import "server-only";
 import { sha256 } from "../crypto";
 import { env } from "../env";
 import { envelope, hasEnvelope, toSourceRecord } from "./schema";
+import { sn13Fetch } from "./transport";
 import { ProviderError, type ProviderErrorCode, type Sn13Query, type Sn13Result, type SocialSearchProvider, type SourceRecord } from "./types";
 
 /** Documented HTTP+JSON form of the Sn13Service/OnDemandData RPC. See docs/SN13_INTEGRATION.md. */
@@ -80,7 +81,7 @@ export class Sn13Client implements SocialSearchProvider {
     let response: Response;
     let body: string;
     try {
-      response = await (this.options.fetch ?? fetch)(new URL(SN13_PATH, this.options.baseUrl), {
+      response = await (this.options.fetch ?? sn13Fetch)(new URL(SN13_PATH, this.options.baseUrl), {
         method: "POST",
         headers: {
           authorization: `Bearer ${this.options.apiKey}`,
