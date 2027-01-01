@@ -2,7 +2,7 @@
 import { createServer, type Server } from "node:http";
 import { empty, ok, redditRow, xRow } from "./sn13.ts";
 
-type Body = { source: string; keywords: string[]; keywordMode: string; limit: number };
+type Body = { source: string; keywords: string[]; keyword_mode: string; limit: number };
 
 const X = [
   xRow("1001", "@zulakart I paid two weeks ago and my order still hasn't arrived. Call me on 08031234567", { days: 4, likes: 14 }),
@@ -39,17 +39,17 @@ export function startStub(port = 0): Promise<{ server: Server; url: string }> {
     const name = body.keywords.join(" ").toLowerCase();
     if (name.includes("downshop")) return send(503, { code: "unavailable", message: "no miners" });
     if (name.includes("slowshop")) await new Promise((r) => setTimeout(r, 1500));
-    if (name.includes("partialshop") && body.source === "reddit") return send(500, { code: "internal", message: "x" });
+    if (name.includes("partialshop") && body.source === "Reddit") return send(500, { code: "internal", message: "x" });
     if (name.includes("partialshop")) return send(200, ok([xRow("2001", "Partialshop delivered my parcel in good condition")]));
     if (name.includes("mama zeta")) {
-      return send(200, ok(body.source === "x" ? [xRow("3001", "Dinner at Mama Zeta Restaurant was lovely"), xRow("3002", "mama zeta never delivered my dress")] : []));
+      return send(200, ok(body.source === "X" ? [xRow("3001", "Dinner at Mama Zeta Restaurant was lovely"), xRow("3002", "mama zeta never delivered my dress")] : []));
     }
     if (!name.includes("zulakart")) return send(200, empty());
     const terms = body.keywords.filter((k) => k !== "r/all").map((k) => k.toLowerCase());
-    const rows = body.source === "x" ? [...X, ...(later as typeof X)] : REDDIT;
+    const rows = body.source === "X" ? [...X, ...(later as typeof X)] : REDDIT;
     const matches = rows.filter((row) => {
       const all = JSON.stringify(row).toLowerCase();
-      return body.keywordMode === "all" ? terms.every((t) => all.includes(t)) : terms.some((t) => all.includes(t)) || all.includes("1009");
+      return body.keyword_mode === "all" ? terms.every((t) => all.includes(t)) : terms.some((t) => all.includes(t)) || all.includes("1009");
     });
     send(200, matches.length ? ok(matches) : empty());
   });

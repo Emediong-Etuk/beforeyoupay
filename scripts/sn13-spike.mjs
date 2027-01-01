@@ -14,12 +14,12 @@ const endDate = new Date().toISOString();
 const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString();
 
 const QUERIES = [
-  ["known-business-x", { source: "x", keywords: ["Jumia"], keywordMode: "any", startDate: daysAgo(30), limit: 10 }],
-  ["seller-handle-x", { source: "x", keywords: ["@JumiaNigeria"], keywordMode: "any", startDate: daysAgo(90), limit: 10 }],
-  ["delivery-complaint-x", { source: "x", keywords: ["Jumia", "delivery"], keywordMode: "all", startDate: daysAgo(365), limit: 10 }],
-  ["positive-x", { source: "x", keywords: ["Jumia", "recommend"], keywordMode: "all", startDate: daysAgo(365), limit: 10 }],
-  ["known-business-reddit", { source: "reddit", keywords: ["r/all", "Jumia"], keywordMode: "all", startDate: daysAgo(365), limit: 10 }],
-  ["no-subreddit-reddit", { source: "reddit", keywords: ["Jumia"], keywordMode: "any", startDate: daysAgo(365), limit: 10 }],
+  ["known-business-x", { source: "X", keywords: ["Jumia"], keyword_mode: "any", start_date: daysAgo(30), limit: 10 }],
+  ["seller-handle-x", { source: "X", keywords: ["@JumiaNigeria"], keyword_mode: "any", start_date: daysAgo(90), limit: 10 }],
+  ["delivery-complaint-x", { source: "X", keywords: ["Jumia", "delivery"], keyword_mode: "all", start_date: daysAgo(365), limit: 10 }],
+  ["positive-x", { source: "X", keywords: ["Jumia", "recommend"], keyword_mode: "all", start_date: daysAgo(365), limit: 10 }],
+  ["known-business-reddit", { source: "Reddit", keywords: ["r/all", "Jumia"], keyword_mode: "all", start_date: daysAgo(365), limit: 10 }],
+  ["no-subreddit-reddit", { source: "Reddit", keywords: ["Jumia"], keyword_mode: "any", start_date: daysAgo(365), limit: 10 }],
 ];
 
 // People's names, handles, bios and pictures are not needed to document the shape.
@@ -47,7 +47,7 @@ const results = await Promise.all(
       const response = await fetch(ENDPOINT, {
         method: "POST",
         headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-        body: JSON.stringify({ usernames: [], ...query, endDate }),
+        body: JSON.stringify({ usernames: [], ...query, end_date: endDate }),
         signal: AbortSignal.timeout(120_000),
       });
       const body = await response.text();
@@ -58,7 +58,7 @@ const results = await Promise.all(
         json = { unparsed: body.slice(0, 300) };
       }
       if (dir && response.ok) {
-        const sample = { request: { ...query, endDate }, httpStatus: response.status, latencyMs: Date.now() - started,
+        const sample = { request: { ...query, end_date: endDate }, httpStatus: response.status, latencyMs: Date.now() - started,
           responseSha256: createHash("sha256").update(body).digest("hex"),
           response: { ...sanitise(json), data: sanitise((json.data ?? []).slice(0, 2)) } };
         await writeFile(`${dir}/${name}.json`, JSON.stringify(sample, null, 2) + "\n");

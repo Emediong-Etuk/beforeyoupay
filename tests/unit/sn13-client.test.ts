@@ -21,7 +21,7 @@ describe("SN13 client", () => {
     const [url, init] = fetch.mock.calls[0] as unknown as [URL, RequestInit];
     expect(url.pathname).toBe(SN13_PATH);
     expect(new Headers(init.headers).get("authorization")).toBe("Bearer sk-test");
-    expect(JSON.parse(init.body as string)).toMatchObject({ source: "x", keywords: ["Zulakart"], keywordMode: "any", limit: 3 });
+    expect(JSON.parse(init.body as string)).toMatchObject({ source: "X", keywords: ["Zulakart"], keyword_mode: "any", start_date: query.startDate, limit: 3 });
     expect(result).toMatchObject({ rejected: 0, attempts: 1, providerRequestId: "req-9", records: [{ externalId: "1", text: "hello & hi", engagement: { likes: 1, views: 90 } }] });
     expect(JSON.stringify(result)).not.toContain("user1\"");
     const reddit = await client(() => json(ok([redditRow("a", "Title", "Body")]))).sn13.search({ ...query, source: "reddit" });
@@ -40,6 +40,15 @@ describe("SN13 client", () => {
     await expect(sn13.search(query)).rejects.toMatchObject({ code });
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+  it("recognises a wrong key, which the live API reports as HTTP 500", async () => {
+    const { sn13, fetch } = client(() => json({ code: "internal", message: 'authentication failed with status 500: { "message": "Error on validating an API Key: Bad request" }' }, 500));
+    await expect(sn13.search(query)).rejects.toMatchObject({ code: "auth" });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it("accepts the documented response, which has no status field", async () => {
+    const result = await client(() => json({ data: [xRow("1", "hi")] })).sn13.search(query);
+    expect(result).toMatchObject({ records: [{ externalId: "1" }], meta: {} });
+  });
   it("retries transient failures a bounded number of times", async () => {
     const recovered = client(() => json({}, 503), () => json(ok([])));
     expect((await recovered.sn13.search(query)).attempts).toBe(2);
@@ -55,7 +64,7 @@ describe("SN13 client", () => {
   });
   it("rejects unexpected bodies and provider-reported errors", async () => {
     await expect(client(() => new Response("<html>")).sn13.search(query)).rejects.toMatchObject({ code: "invalid_response" });
-    await expect(client(() => json({ data: [] })).sn13.search(query)).rejects.toMatchObject({ code: "invalid_response" });
+    await expect(client(() => json({ message: "?" })).sn13.search(query)).rejects.toMatchObject({ code: "invalid_response" });
     await expect(client(() => json({ status: "error", data: [] })).sn13.search(query)).rejects.toMatchObject({ code: "unavailable" });
   });
 });

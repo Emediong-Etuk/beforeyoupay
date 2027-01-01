@@ -1,7 +1,7 @@
 import "server-only";
 import { sha256 } from "../crypto";
 import { env } from "../env";
-import { envelope, toSourceRecord } from "./schema";
+import { envelope, hasEnvelope, toSourceRecord } from "./schema";
 import { ProviderError, type ProviderErrorCode, type Sn13Query, type Sn13Result, type SocialSearchProvider, type SourceRecord } from "./types";
 
 /** Documented HTTP+JSON form of the Sn13Service/OnDemandData RPC. See docs/SN13_INTEGRATION.md. */
@@ -27,6 +27,8 @@ function classify(status: number, body: string): ProviderErrorCode {
   } catch {
     // Plain-text or HTML error page.
   }
+  // Seen live: a wrong key answers HTTP 500, code "internal", "authentication failed with status 500: ... Invalid token".
+  if (/authentication failed|validating an api key/i.test(body)) return "auth";
   if (status === 402 || /credit|billing|insufficient|quota/i.test(body)) return "quota";
   if (status === 401 || status === 403 || code === "unauthenticated" || code === "permission_denied") return "auth";
   if (status === 429 || code === "resource_exhausted") return "rate_limited";
@@ -86,15 +88,15 @@ export class Sn13Client implements SocialSearchProvider {
           accept: "application/json",
           "x-source": "beforeyoupay",
         },
-        // Canonical protobuf JSON names for OnDemandDataRequest.
+        // Field names and source names as in the official curl example.
         body: JSON.stringify({
-          source: query.source,
+          source: query.source === "x" ? "X" : "Reddit",
           usernames: [],
           keywords: query.keywords,
-          startDate: query.startDate,
-          endDate: query.endDate,
+          start_date: query.startDate,
+          end_date: query.endDate,
           limit: query.limit,
-          keywordMode: query.keywordMode,
+          keyword_mode: query.keywordMode,
         }),
         signal,
         redirect: "error",
@@ -121,8 +123,8 @@ export class Sn13Client implements SocialSearchProvider {
       throw new ProviderError("invalid_response", "SN13 sent a response that is not JSON", details);
     }
     const parsed = envelope.safeParse(json);
-    if (!parsed.success) throw new ProviderError("invalid_response", "SN13 sent an unexpected response shape", details);
-    if (parsed.data.status.toLowerCase() !== "success") {
+    if (!parsed.success || !hasEnvelope(json)) throw new ProviderError("invalid_response", "SN13 sent an unexpected response shape", details);
+    if (parsed.data.status && parsed.data.status.toLowerCase() !== "success") {
       throw new ProviderError("unavailable", "SN13 reported an error for this query", details);
     }
 

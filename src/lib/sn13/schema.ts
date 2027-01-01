@@ -34,11 +34,14 @@ const row = z.looseObject({
   id: str, title: str, body: str, communityName: str, score: num, num_comments: num,
 });
 
+// The reference page shows a response with only `data`; the examples repository shows `status` and `meta` too.
+// Protobuf JSON leaves out empty lists, so a success without `data` means no rows.
 export const envelope = z.looseObject({
-  status: z.string(),
+  status: z.string().nullish(),
   data: z.array(z.unknown()).nullish().transform((v) => v ?? []),
   meta: z.record(z.string(), z.unknown()).nullish().transform((v) => v ?? {}),
 });
+export const hasEnvelope = (json: unknown) => typeof json === "object" && json !== null && ("status" in json || "data" in json);
 
 const HOSTS: Record<Platform, RegExp> = {
   x: /^(www\.|mobile\.)?(x|twitter)\.com$/,
