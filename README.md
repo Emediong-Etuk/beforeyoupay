@@ -89,7 +89,7 @@ Run on 1 January 2027:
 | Lint, types, production build | Pass |
 | Unit tests and labelled examples | 98 of 98 |
 | Integration, with real PostgreSQL and an SN13 stub | 10 of 10 |
-| End to end, desktop and phone, with accessibility checks | 21 of 21 |
+| End to end, desktop and phone, with accessibility checks | 22 of 22 |
 | `npm audit` | 0 known vulnerabilities |
 | Live SN13 searches on the deployed app | Working. See the evaluation |
 

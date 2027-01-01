@@ -1,7 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Step = { path: string; target: string | null; title: string; body: string };
 const KEY = "byp-tour";
@@ -37,10 +37,12 @@ export function JudgeTour({ showcaseReportId }: { showcaseReportId: string | nul
   const [index, setIndex] = useState<number | null>(null);
   const [box, setBox] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const step = index === null ? undefined : steps[index];
+  const arrived = useRef(false);
 
   const go = useCallback((next: number | null) => {
     const target = next === null ? undefined : steps[next];
     setBox(null);
+    arrived.current = false;
     setIndex(target ? next : null);
     try {
       if (target) sessionStorage.setItem(KEY, String(next));
@@ -56,11 +58,21 @@ export function JudgeTour({ showcaseReportId }: { showcaseReportId: string | nul
       if (new URLSearchParams(window.location.search).has("tour")) return go(0);
       try {
         const saved = sessionStorage.getItem(KEY);
-        if (saved !== null) go(Number(saved));
+        // Resume after a reload, but never pull someone away from a page they opened themselves.
+        if (saved !== null) go(steps[Number(saved)]?.path === window.location.pathname ? Number(saved) : null);
       } catch { /* No saved step. */ }
     });
     return () => { window.removeEventListener(EVENT, start); clearTimeout(timer); };
-  }, [go]);
+  }, [go, steps]);
+
+  // The tour ends when the visitor goes somewhere else, such as to their own search.
+  useEffect(() => {
+    if (!step) return;
+    if (step.path === pathname) { arrived.current = true; return; }
+    if (!arrived.current) return;
+    const timer = setTimeout(() => go(null));
+    return () => clearTimeout(timer);
+  }, [step, pathname, go]);
 
   useEffect(() => {
     if (!step?.target || step.path !== pathname) return;

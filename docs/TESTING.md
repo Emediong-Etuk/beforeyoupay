@@ -9,7 +9,7 @@ Results on 1 January 2027, in the development container. CI runs the same checks
 | Unit | `npm test` | 97 of 97 |
 | Labelled examples | `npm run eval` | 1 of 1, covering 51 examples |
 | Integration | `npm run test:integration` | 10 of 10 |
-| End to end | `npm run build && npm run test:e2e` | 21 of 21 |
+| End to end | `npm run build && npm run test:e2e` | 22 of 22 |
 | Known vulnerabilities | `npm audit` | 0 |
 | Docker image | `docker build .` | Builds, starts and passes its health check |
 | Live SN13 | Searches on the deployed app | Working. See the [evaluation](EVALUATION.md) |

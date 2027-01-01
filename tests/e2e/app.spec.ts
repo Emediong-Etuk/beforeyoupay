@@ -211,6 +211,31 @@ test("the judge tour walks through real pages and can be skipped", async ({ page
   await expect(tour).toBeHidden();
 });
 
+test("the judge tour ends when the visitor goes their own way", async ({ page }) => {
+  const tour = page.getByRole("complementary", { name: "Judge tour" });
+  await page.goto("/?tour=1");
+  await tour.getByRole("button", { name: "Next" }).click();
+  await page.waitForURL("**/search");
+  await page.reload();
+  await expect(tour.getByText("2 of 5")).toBeVisible();
+  await page.goto("/methodology");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(new URL(page.url()).pathname).toBe("/methodology");
+  await expect(tour).toBeHidden();
+
+  await page.goto("/?tour=1");
+  for (const [n, path] of [[2, "/search"], [3, "/methodology"], [4, "/about"], [5, "/search"]] as const) {
+    await tour.getByRole("button", { name: "Next" }).click();
+    await page.waitForURL(`**${path}`);
+    await expect(tour.getByText(`${n} of 5`)).toBeVisible();
+  }
+  await page.getByLabel("Seller or business name").fill("Zulakart");
+  await page.getByRole("button", { name: "Search public posts" }).click();
+  await page.waitForURL(/\/reports\//, { timeout: 20_000 });
+  await expect(tour).toBeHidden();
+});
+
 test.describe("without an SN13 key", () => {
   test.use({ baseURL: "http://localhost:3101" });
   test("says that live search is not connected and shows no results", async ({ page }) => {
