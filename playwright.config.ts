@@ -31,7 +31,7 @@ export default defineConfig({
   ],
   webServer: [
     { command: "node tests/fixtures/stub-server.ts", url: `http://127.0.0.1:${STUB}`, env: { STUB_PORT: String(STUB) }, reuseExistingServer: false },
-    app(PORT, { SN13_BASE_URL: `http://127.0.0.1:${STUB}`, MACROCOSMOS_API_KEY: "stub-key", GUEST_SEARCHES_PER_HOUR: "1000" }),
+    app(PORT, { SN13_BASE_URL: `http://127.0.0.1:${STUB}`, MACROCOSMOS_API_KEY: "stub-key", GUEST_SEARCHES_PER_HOUR: "1000", SN13_DAILY_REQUEST_BUDGET: "100000" }),
     // No key, and a limit of one search an hour.
     app(PORT + 1, { MACROCOSMOS_API_KEY: "", GUEST_SEARCHES_PER_HOUR: "1" }),
   ],
