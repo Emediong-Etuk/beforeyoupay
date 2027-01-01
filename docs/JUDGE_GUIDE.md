@@ -8,7 +8,7 @@ Open https://beforeyoupay-miya.onrender.com. The free server sleeps when idle, s
 
 1. On the home page, enter a well-known shop, for example *Jumia*, and choose **Check this seller**.
 2. Add a username or website if you know it. Choose **Search public posts**.
-3. Watch the progress. A search takes 15 seconds to about a minute. "3 of 11 queries answered" counts real SN13 requests, read from the database.
+3. Watch the progress. A new search takes about a minute. Repeating one within a few hours is faster, because answers are cached. "3 of 11 queries answered" counts real SN13 requests, read from the database.
 4. In the report, compare problems and good experiences. There is no score.
 5. Open **Details** on a post to see why it matched. Then open the original.
 6. Look for **Possible match** posts. These may be about someone else, and the report says so.

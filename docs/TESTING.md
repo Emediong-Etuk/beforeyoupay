@@ -6,13 +6,14 @@ Results on 1 January 2027, in the development container. CI runs the same checks
 | --- | --- | --- |
 | Lint | `npm run lint` | Pass |
 | Types | `npm run typecheck` | Pass |
-| Unit | `npm test` | 61 of 61 |
+| Unit | `npm test` | 97 of 97 |
 | Labelled examples | `npm run eval` | 1 of 1, covering 51 examples |
 | Integration | `npm run test:integration` | 10 of 10 |
 | End to end | `npm run build && npm run test:e2e` | 21 of 21 |
 | Known vulnerabilities | `npm audit` | 0 |
 | Docker image | `docker build .` | Builds, starts and passes its health check |
-| **Live SN13** | `npm run test:live` | **Not run with a valid key** |
+| Live SN13 | Searches on the deployed app | Working. See the [evaluation](EVALUATION.md) |
+| Live SN13 test file | `npm run test:live` | **Not run.** It needs the key and an HTTP/2 network, which the development container lacks |
 
 Integration and end-to-end tests need PostgreSQL 16 on `localhost:5432`, with user and password `byp` and databases `byp_test` and `byp_e2e`. Override them with `TEST_DATABASE_URL` and `E2E_DATABASE_URL`.
 
@@ -28,7 +29,7 @@ Integration and end-to-end tests use a real database and a local stub in place o
 
 ## Not covered
 
-- Real SN13 responses.
+- Real SN13 responses, in the automated tests. They were checked by hand on the deployed app.
 - Load, and several server instances at once.
 - Browsers other than Chromium, and screen readers by hand.
 - Whether linked posts still exist. Only the link's form is checked.

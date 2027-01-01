@@ -67,7 +67,7 @@ Observed on 1 January 2027 with our own queries. None of this is in the document
 
 | What we saw | What we do |
 | --- | --- |
-| Answers took about 8 to 41 seconds. None arrived between 42 and 80 seconds | Stop waiting at 60 seconds and send all queries at once |
+| Answers took about 8 to 41 seconds. None arrived between 42 and 80 seconds | Stop waiting at 48 seconds and send all queries at once |
 | Queries that SN13 can't satisfy get no answer for about 122 seconds, then an empty `{}` | Count them as failed |
 | The same happened for names that do have posts, when more posts were asked for than it found | Ask for 15 posts in most queries, and 40 in two extra ones |
 | On Reddit, `["r/all", name]` answered with `any` but never with `all` | Use `any` there. Pairs leave out the community |
@@ -82,7 +82,7 @@ Observed on 1 January 2027 with our own queries. None of this is in the document
 | HTTP 500 with `authentication failed` | Treat as a rejected key. Seen live with an invalid key |
 | 401, 403 | Rejected key, no retry |
 | 402, or a message about credits or quota | Out of credit, no retry |
-| 429, 5xx, connection lost | Up to 3 attempts with growing, random delays, inside one 60-second limit |
+| 429, 5xx, connection lost | Up to 3 attempts with growing, random delays, inside one 48-second limit |
 | Timeout, or an empty `{}` | No retry. The report is marked incomplete |
 | `status` other than `success`, or an unknown shape | Failed query |
 

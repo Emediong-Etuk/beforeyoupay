@@ -4,7 +4,7 @@
 
 **Live app:** https://beforeyoupay-miya.onrender.com
 
-> **Status: live search is not verified yet.** Posts come from Bittensor subnet 13 (SN13) through the Macrocosmos API. The integration is built and tested against a local stub, but no real SN13 query has succeeded so far. Without an API key the app says that live search is not connected, and shows no sample results. See [SN13 integration](docs/SN13_INTEGRATION.md).
+> **Live with real data.** Every post comes from Bittensor subnet 13 (SN13) through the Macrocosmos API. [See a real report](https://beforeyoupay-miya.onrender.com/reports/b154f8dc-8139-44a3-bf73-31ac889a4ff3).
 
 ![Home page of the live app](docs/screenshots/home.png)
 
@@ -30,11 +30,11 @@ BeforeYouPay is for that moment. It is not a blacklist, a credit score or a frau
 - A watchlist with optional alerts inside the app.
 - No account, no wallet and no score.
 
-These screenshots use **invented test data**, as their banners say. They will be replaced with a real report.
+Both screenshots show a real report from SN13 data:
 
 | Report | Details of one post |
 | --- | --- |
-| ![Report made from test data](docs/screenshots/report-test-data.png) | ![Details made from test data](docs/screenshots/finding-test-data.png) |
+| ![Report about Jumia](docs/screenshots/report.png) | ![Details of one post](docs/screenshots/finding.png) |
 
 ## How it uses SN13
 
@@ -44,7 +44,7 @@ flowchart LR
   W --> P[(PostgreSQL)]
 ```
 
-Each search sends up to 9 queries to the documented `OnDemandData` endpoint. SN13 is the only source of posts. If it fails, the app says so and uses nothing else.
+Each search sends up to 11 queries to the documented `OnDemandData` endpoint. SN13 is the only source of posts. If it fails, the app says so and uses nothing else.
 
 | Decentralised | Run by one company or person |
 | --- | --- |
@@ -87,13 +87,22 @@ Run on 1 January 2027:
 | Check | Result |
 | --- | --- |
 | Lint, types, production build | Pass |
-| Unit tests and labelled examples | 62 of 62 |
+| Unit tests and labelled examples | 98 of 98 |
 | Integration, with real PostgreSQL and an SN13 stub | 10 of 10 |
 | End to end, desktop and phone, with accessibility checks | 21 of 21 |
 | `npm audit` | 0 known vulnerabilities |
-| Live SN13 test | **Not run with a valid key** |
+| Live SN13 searches on the deployed app | Working. See the evaluation |
 
-[Commands, coverage and gaps](docs/TESTING.md). [Evaluation](docs/EVALUATION.md): accuracy on real posts has not been measured.
+[Commands, coverage and gaps](docs/TESTING.md)
+
+### Accuracy on real posts
+
+Tested on 71 hand-labelled posts about two sellers the rules had not seen:
+
+- **29 of 29** posts shown as a clear match were about the right seller.
+- **3 of 7** real complaints were recognised, and **0 of 6** good experiences. The rest were shown as neutral.
+
+So the app is careful about which posts it counts, and weak at judging their tone. Read the posts, not only the counts. [Full evaluation](docs/EVALUATION.md).
 
 ## Security, privacy and auditing
 
@@ -107,13 +116,14 @@ More in [Security](docs/SECURITY.md) and [Data retention](docs/DATA_RETENTION.md
 
 - A post is not proof, and finding nothing does not mean a seller is safe.
 - Only X and Reddit are covered. Instagram, Facebook and WhatsApp are not.
-- Fixed rules sort the posts. They work best in English and can misread slang or sarcasm.
+- Fixed word rules sort the posts. They miss many complaints and most praise, and work only in English.
+- SN13 often gives no answer for rarely mentioned sellers. The app says so, and does not treat it as good news.
 - A server restart interrupts a running search.
 - No demo video has been recorded. There are [scripts](docs/DEMO_SCRIPT.md) for two.
 
 [Methodology](docs/METHODOLOGY.md) explains every rule.
 
-**Next:** measure accuracy on real posts, add more languages, and let a business reply to a report.
+**Next:** replace the word rules with something better at reading tone, add more languages, and let a business reply to a report.
 
 ## More
 

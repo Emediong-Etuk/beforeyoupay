@@ -1,19 +1,64 @@
 # Evaluation
 
-## Real SN13 records
+Measured on 1 January 2027 with live SN13 posts, from the deployed app.
 
-**Not done.** It needs a working API key. Match precision, topic precision, duplicate rate, working links, freshness, response time and cost on real data are all unknown.
+**In short:** posts shown as a clear match were about the right seller. The word rules that decide whether a post is a complaint are weak. They missed more than half of the complaints and all of the good experiences in the final test. The report tells readers to read the neutral posts too.
 
-The plan: search several public businesses, take every post returned rather than a selection, label each by hand, and publish the numbers here, including the poor ones. The Technology page already measures response time, success rate, links and estimated cost from the deployment's own log.
+## Final test
+
+Rules `1.3.0`, on two sellers the rules had never been tried on. Jiji has a short name that is also a cat, a laugh and a news agency. Superbalist has a distinctive name.
+
+| Question | Jiji | Superbalist | Together |
+| --- | --- | --- | --- |
+| Posts labelled by hand | 38 of 114 | 33 of 33 | 71 |
+| Shown as confirmed or likely, and really about the seller | 3 of 3 | 26 of 26 | **29 of 29** |
+| Posts about the seller that were shown as confirmed or likely | 3 of 13 | 26 of 33 | **29 of 46** |
+| Flagged as a problem, and really one | 3 of 4 | 0 of 1 | **3 of 5** |
+| Real problems that were flagged | 3 of 3 | 0 of 4 | **3 of 7** |
+| Good experiences that were recognised | 0 of 1 | 0 of 5 | **0 of 6** |
+
+Posts about the seller that were not clear matches still appear, marked "possible". They are left out of the counts.
+
+Afterwards we made one small rule change (`1.3.1`: "I hope it's not fake" is no longer praise). The final test was not repeated.
+
+## How the rules got here
+
+Each round was labelled before looking at the app's answer. Its mistakes were then used to improve the rules, so only the newest round is a fair test.
+
+| Rules | Seller | Clear matches that were right | Real problems flagged |
+| --- | --- | --- | --- |
+| 1.1.0 | Kilimall | 31 of 31 | 1 of 6 |
+| 1.1.0 | Konga | **26 of 67** | 2 of 6 |
+| 1.2.0 | Takealot | 37 of 38 | 5 of 15 |
+| 1.2.0 | Zando | **0 of 4** | None in the sample |
+
+Konga showed the worst fault. The word also appears in "Hong Konga", "DR Konga" and the game *Donkey Konga*, and the app treated them all as the shop. Since 1.2.0 a name alone is a clear match only when words about shopping are near it. On the same Konga posts, 24 of 28 clear matches were then right.
+
+In the Zando sample no post was about the South African shop. Four about other businesses or markets with that name were still shown as likely. **If a name is shared, add the username or website.**
+
+## Method
+
+- One person's work: the AI assistant that wrote the rules also labelled the posts. A second, independent labeller would be better.
+- Posts were sorted by ID, then every one, every second or every third was labelled. None were picked by content.
+- Labels were based on excerpts, not the full thread.
+- The samples are small. Treat the figures as a rough guide.
+
+## SN13 itself
+
+From uncached searches for Konga, Kilimall, Takealot, Zando, Jiji and Superbalist, over 365 days.
+
+| Measure | Result |
+| --- | --- |
+| Queries answered within 60 seconds | 42 of 66 |
+| Time for an answer | 9 to 41 seconds |
+| Time for a whole report | About 62 seconds each, because at least one query always ran into the 60-second limit. The limit is now 48 seconds |
+| Reposts and near copies grouped | 50 of 749 posts (7%), Jumia included |
+| Posts from the last 90 days | 7 in 10 |
+| Posts with a link to the original | All. We did not check that each link still opens |
+| Cost per report | About $0.01 to $0.03, **if** the price is $0.15 per 1,000 records. We could not confirm the price |
+
+A made-up name got no answer at all. So did some queries about real shops. The app therefore never reads silence as "no posts".
 
 ## Hand-written examples
 
-`npm run eval` checks the rules against 51 labelled sentences about an invented seller. They cover exact matches, same-name businesses, similar usernames, unrelated mentions, ambiguous complaints and positive reviews. They are not SN13 data.
-
-| Measure | First run | Now |
-| --- | --- | --- |
-| Overall reading of the post (problem, good, mixed, neutral) | 48 of 51 | 51 of 51 |
-| Unrelated posts shown as confirmed or likely | 0 of 10 | 0 of 10 |
-| Related posts shown as confirmed or likely | 39 of 39 | 39 of 39 |
-
-**These numbers do not measure real accuracy.** The rules were corrected using this same set, and the same author wrote both. They only protect against breaking something that worked. Expect lower results on real posts.
+`npm run eval` checks the rules against 51 sentences about an invented seller. It reads all 51 correctly, and shows 38 of 39 related posts as clear matches. These sentences were used to write the rules, so this only protects against breaking something that worked. The final test above shows how different real posts are.

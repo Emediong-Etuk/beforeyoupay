@@ -79,7 +79,10 @@ export function ReportView({ report, sha256, shared, isOwner, saved }: { report:
                 ))}
               </dl>}
               <p className="mt-6 text-base text-soft">
-                These are counts of posts, not of people or proven events. Fixed word rules sort them and miss many complaints, so read the neutral posts too. {plural(summary.findings, "post")} from {plural(summary.distinctAuthors, "known account")}
+                These are counts of posts, not of people or proven events. Fixed word rules sort them and miss many complaints, so read the neutral posts too.
+              </p>
+              <p className="mt-3 text-base text-soft">
+                {plural(summary.findings, "post")} from {plural(summary.distinctAuthors, "known account")}
                 {summary.unknownAuthors > 0 && ` and ${plural(summary.unknownAuthors, "post")} with no account given`}
                 {processing.duplicatesGrouped > 0 && `, after grouping ${plural(processing.duplicatesGrouped, "repost or copy", "reposts and copies")}`}.
                 {summary.oldest && ` The oldest is from ${formatDate(summary.oldest)}, the newest from ${formatDate(summary.newest)}, and ${summary.last90Days} ${summary.last90Days === 1 ? "is" : "are"} from the last 90 days.`}
@@ -104,7 +107,7 @@ export function ReportView({ report, sha256, shared, isOwner, saved }: { report:
           {review > 0 && (
             <p className="mt-6 rounded-lg border border-edge px-4 py-3" data-tour="ambiguous">
               <strong>{review === summary.findings ? "All" : review} of {plural(summary.findings, "post")} may be about someone else.</strong>{" "}
-              They use a similar or common name. {seller.handle || seller.domain ? "Check each one before relying on it." : <>Adding the seller&apos;s username or website makes matches surer. <Link className="link" href={searchAgain}>Add details</Link></>}
+              The name is common or similar, or nothing near it is about shopping. {seller.handle || seller.domain ? "Check each one before relying on it." : <>Adding the seller&apos;s username or website makes matches surer. <Link className="link" href={searchAgain}>Add details</Link></>}
             </p>
           )}
 

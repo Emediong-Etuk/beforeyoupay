@@ -19,7 +19,7 @@ const schema = z.object({
   SN13_MAX_QUERIES: int(11, 2, 16),
   SN13_RECORDS_PER_QUERY: int(15, 5, 200),
   SN13_WIDE_RECORDS: int(40, 5, 200),
-  SN13_TIMEOUT_MS: int(60_000, 500, 180_000),
+  SN13_TIMEOUT_MS: int(48_000, 500, 180_000),
   SN13_CONCURRENCY: int(11, 1, 16),
   SN13_DAILY_REQUEST_BUDGET: int(600, 0, 100_000),
   SN13_USD_PER_1K_RECORDS: z.preprocess((v) => (v === "" || v === undefined ? 0.15 : v), z.coerce.number().min(0)),
