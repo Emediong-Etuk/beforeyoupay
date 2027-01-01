@@ -1,0 +1,27 @@
+# Render Blueprint. Values marked sync: false are entered in the Render dashboard and never committed.
+services:
+  - type: web
+    name: beforeyoupay
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: require
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MONITOR_TOKEN
+        generateValue: true
+      - key: MACROCOSMOS_API_KEY
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip

@@ -1,0 +1,28 @@
+# Local use: docker compose up --build, then open http://localhost:3000
+# Set SESSION_SECRET (and MACROCOSMOS_API_KEY for live search) in a .env file next to this one.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: byp
+      POSTGRES_PASSWORD: byp
+      POSTGRES_DB: byp
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U byp"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      DATABASE_URL: postgres://byp:byp@db:5432/byp
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET to 32 or more random characters}
+      MACROCOSMOS_API_KEY: ${MACROCOSMOS_API_KEY:-}
+      MONITOR_TOKEN: ${MONITOR_TOKEN:-}
+      APP_ORIGIN: http://localhost:3000
+      ALLOW_INSECURE_COOKIE: "1" # plain HTTP on localhost only
+volumes:
+  db:

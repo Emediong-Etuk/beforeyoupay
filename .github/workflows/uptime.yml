@@ -1,0 +1,23 @@
+# GitHub runs schedules from the default branch only, and can start them late.
+name: Uptime and watchlist checks
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+      MONITOR_TOKEN: ${{ secrets.MONITOR_TOKEN }}
+    steps:
+      - name: Health
+        run: |
+          if [ -z "$APP_URL" ]; then echo "::warning::NOT RUN: the APP_URL repository variable is not set."; exit 0; fi
+          curl --fail --silent --show-error --max-time 90 --retry 2 --retry-all-errors "$APP_URL/api/health"
+      - name: Check watchlist sellers that are due
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$MONITOR_TOKEN" ]; then echo "::warning::NOT RUN: APP_URL or MONITOR_TOKEN is not set."; exit 0; fi
+          curl --fail-with-body --silent --show-error --max-time 290 -X POST -H "Authorization: Bearer $MONITOR_TOKEN" "$APP_URL/api/v1/internal/monitor"
