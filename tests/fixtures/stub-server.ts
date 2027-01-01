@@ -38,7 +38,7 @@ export function startStub(port = 0): Promise<{ server: Server; url: string }> {
     calls.push(body);
     const name = body.keywords.join(" ").toLowerCase();
     if (name.includes("downshop")) return send(503, { code: "unavailable", message: "no miners" });
-    if (name.includes("slowshop")) await new Promise((r) => setTimeout(r, 1500));
+    if (name.includes("slowshop")) await new Promise((r) => setTimeout(r, 3500));
     if (name.includes("partialshop") && body.source === "Reddit") return send(500, { code: "internal", message: "x" });
     if (name.includes("partialshop")) return send(200, ok([xRow("2001", "Partialshop delivered my parcel in good condition")]));
     if (name.includes("mama zeta")) {

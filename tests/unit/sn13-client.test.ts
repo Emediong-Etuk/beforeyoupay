@@ -49,6 +49,11 @@ describe("SN13 client", () => {
     const result = await client(() => json({ data: [xRow("1", "hi")] })).sn13.search(query);
     expect(result).toMatchObject({ records: [{ externalId: "1" }], meta: {} });
   });
+  it("never reads an empty object as 'no posts'", async () => {
+    const { sn13, fetch } = client(() => json({}));
+    await expect(sn13.search(query)).rejects.toMatchObject({ code: "no_answer" });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
   it("retries transient failures a bounded number of times", async () => {
     const recovered = client(() => json({}, 503), () => json(ok([])));
     expect((await recovered.sn13.search(query)).attempts).toBe(2);

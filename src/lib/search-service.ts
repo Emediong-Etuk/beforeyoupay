@@ -69,7 +69,7 @@ async function pooled<T, R>(items: T[], size: number, fn: (item: T) => Promise<R
 /** When every query fails, the reason a user can act on is more useful than whichever came first. */
 function overallError(executions: Execution[]): ProviderErrorCode {
   const codes = new Set(executions.map((e) => e.run.errorCode));
-  const order: ProviderErrorCode[] = ["not_configured", "auth", "quota", "budget_exhausted", "rate_limited", "timeout", "unavailable", "invalid_response", "bad_request"];
+  const order: ProviderErrorCode[] = ["not_configured", "auth", "quota", "budget_exhausted", "rate_limited", "timeout", "no_answer", "unavailable", "invalid_response", "bad_request"];
   return order.find((c) => codes.has(c)) ?? "unavailable";
 }
 
@@ -125,7 +125,7 @@ export async function runSearch(
   try {
     const source = provider ?? sn13();
     const e = env();
-    const plan = planQueries(seller, { maxQueries: e.SN13_MAX_QUERIES, limit: e.SN13_RECORDS_PER_QUERY, windowDays, now: startedAt });
+    const plan = planQueries(seller, { maxQueries: e.SN13_MAX_QUERIES, limit: e.SN13_RECORDS_PER_QUERY, wideLimit: e.SN13_WIDE_RECORDS, windowDays, now: startedAt });
     await db().query("update searches set stage = 'querying', queries_total = $2, updated_at = now() where id = $1", [searchId, plan.length]);
 
     const executions = await pooled(plan, e.SN13_CONCURRENCY, async (query) => {

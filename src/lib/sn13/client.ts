@@ -123,6 +123,7 @@ export class Sn13Client implements SocialSearchProvider {
     } catch {
       throw new ProviderError("invalid_response", "SN13 sent a response that is not JSON", details);
     }
+    if (json && typeof json === "object" && Object.keys(json).length === 0) throw new ProviderError("no_answer", "SN13 returned an empty answer", details);
     const parsed = envelope.safeParse(json);
     if (!parsed.success || !hasEnvelope(json)) {
       // Field names and size only, so an unknown shape can be diagnosed without logging content.

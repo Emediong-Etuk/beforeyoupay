@@ -39,13 +39,13 @@ describe("search pipeline against Postgres and the HTTP adapter", () => {
   it("stores a complete, balanced, traceable report", async () => {
     const user = await newUser();
     const { searchId, reportId } = await search(user);
-    expect(await getSearch(user, searchId)).toMatchObject({ status: "completed", stage: "done", queriesDone: 9, queriesTotal: 9, reportId });
+    expect(await getSearch(user, searchId)).toMatchObject({ status: "completed", stage: "done", queriesDone: 11, queriesTotal: 11, reportId });
     const report = (await getReport(reportId, user))!;
     const { summary, processing, findings, provider } = report.payload;
     expect(provider).toMatchObject({ id: "SN13", testData: true });
     expect(summary.bySignal.problem).toBeGreaterThan(0);
     expect(summary.bySignal.positive).toBeGreaterThan(0);
-    expect(processing).toMatchObject({ queriesSucceeded: 9, queriesFailed: 0, unrelatedExcluded: 1, duplicatesGrouped: 1 });
+    expect(processing).toMatchObject({ queriesSucceeded: 11, queriesFailed: 0, unrelatedExcluded: 1, duplicatesGrouped: 1 });
     expect(findings.find((f) => f.recordId === "x:1001")).toMatchObject({ duplicates: [{ url: expect.stringContaining("1002") }], match: { status: "confirmed" } });
     expect(findings.find((f) => f.recordId === "x:1005")).toMatchObject({ match: { status: "possible", needsReview: true } });
     expect(findings.find((f) => f.recordId === "x:1006")).toMatchObject({ fromSeller: true, signal: "neutral" });
@@ -54,7 +54,7 @@ describe("search pipeline against Postgres and the HTTP adapter", () => {
     expect(sha256(report.payloadText)).toBe(report.sha256);
     expect(report.manifest.payload.sha256).toBe(report.sha256);
     const requests = await db().query("select * from provider_requests where search_id = $1 order by seq", [searchId]);
-    expect(requests.rows).toHaveLength(9);
+    expect(requests.rows).toHaveLength(11);
     for (const r of requests.rows) expect(r).toMatchObject({ status: "success", response_sha256: expect.stringMatching(/^[a-f\d]{64}$/), provider_request_id: expect.stringMatching(/^stub-/) });
     const authors = await db().query("select author_hash from source_records");
     for (const a of authors.rows) expect(a.author_hash).toMatch(/^[a-f\d]{64}$/);

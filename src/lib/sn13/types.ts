@@ -45,6 +45,8 @@ export type ProviderErrorCode =
   | "quota"
   | "rate_limited"
   | "timeout"
+  /** An empty `{}`: SN13 gave up. It does this even for names that have posts, so it never means "no posts". */
+  | "no_answer"
   | "unavailable"
   | "bad_request"
   | "invalid_response"

@@ -25,7 +25,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           <ul className="mt-3 list-disc space-y-2 pl-5 text-soft">
             <li>We search public posts on X and Reddit. Posts about a different seller with a similar name may appear, and we mark them.</li>
             <li>We look for good experiences as well as problems.</li>
-            <li>A search usually takes a minute or two.</li>
+            <li>A search usually takes about a minute.</li>
           </ul>
         </div>
         {reports.length > 0 && (

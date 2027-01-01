@@ -62,7 +62,7 @@ export function SearchProgress({ initial }: { initial: SearchStatus }) {
   return (
     <section className="max-w-2xl">
       <h1 className="text-4xl">Looking for posts about {search.sellerName}</h1>
-      <p className="mt-3 text-soft">This usually takes a minute or two. You can leave this page open.</p>
+      <p className="mt-3 text-soft">This usually takes about a minute. You can leave this page open.</p>
       <ol className="mt-10" aria-label="Progress" data-tour="progress">
         {STAGES.map(([stage, label], i) => {
           const state = i < current ? "done" : i === current ? "active" : "waiting";

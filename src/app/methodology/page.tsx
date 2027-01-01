@@ -13,7 +13,7 @@ export default function Methodology() {
       <p>Every step follows fixed rules that you can read in the source code. No AI model judges posts or sellers. Each report records the version of the rules it used, currently {LOGIC_VERSION}.</p>
 
       <h2>Finding posts</h2>
-      <p>We send up to {e.SN13_MAX_QUERIES} queries to subnet 13 of the Bittensor network, which collects public posts from X and Reddit. Each query returns at most {e.SN13_RECORDS_PER_QUERY} posts. Some look for any mention of the name, username or website. Others pair the name with a word such as “refund” or “recommend”.</p>
+      <p>We send up to {e.SN13_MAX_QUERIES} queries to subnet 13 of the Bittensor network, which collects public posts from X and Reddit. Most ask for up to {e.SN13_RECORDS_PER_QUERY} posts, and two ask for up to {e.SN13_WIDE_RECORDS}. Some look for any mention of the name, username or website. Others pair the name with a word such as “refund” or “recommend”.</p>
       <p>For every query with a problem word, there is one with a positive word. Searching only for complaints would make any seller look bad.</p>
 
       <h2>Deciding which posts are about this seller</h2>
@@ -33,7 +33,7 @@ export default function Methodology() {
       <ul>
         <li><strong>A post is not proof.</strong> People make mistakes, leave out context, and sometimes post in bad faith. Sellers can also plant praise.</li>
         <li><strong>Silence is not safety.</strong> Most purchases are never mentioned in public, and a new account has no history.</li>
-        <li><strong>Coverage is partial.</strong> We search X and Reddit only. Facebook, Instagram, WhatsApp and TikTok are not covered. Subnet 13 may not return every matching post.</li>
+        <li><strong>Coverage is partial.</strong> We search X and Reddit only. Facebook, Instagram, WhatsApp and TikTok are not covered. Subnet 13 returns a sample, not every matching post, and sometimes gives no answer for sellers who are rarely mentioned. A report says when queries failed.</li>
         <li><strong>Posts age.</strong> Check the dates. An old complaint may have been settled, and a once-good seller can change.</li>
         <li><strong>Answers can be up to {e.CACHE_TTL_HOURS} hours old.</strong> We reuse recent responses to limit cost. The report says when that happened.</li>
       </ul>

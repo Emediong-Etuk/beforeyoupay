@@ -8,6 +8,16 @@ import { ReportActions } from "./report-actions";
 
 const INTENT = { broad: "Any mention", problem: "Problem term", positive: "Positive term", neutral: "Neutral term" } as const;
 
+/** Losing more queries of one kind tilts the counts, so the reader is told which way. */
+function unevenFailures(queries: ReportPayload["queries"]): string {
+  const failed = (intent: string) => queries.filter((q) => q.intent === intent && q.status === "error").length;
+  const [problem, positive] = [failed("problem"), failed("positive")];
+  if (problem === positive) return "";
+  return problem > positive
+    ? " More of the searches for problems failed than of those for good experiences, so problems may be undercounted."
+    : " More of the searches for good experiences failed than of those for problems, so good experiences may be undercounted.";
+}
+
 export function ReportView({ report, sha256, shared, isOwner, saved }: { report: ReportPayload; sha256: string; shared: boolean; isOwner: boolean; saved: boolean }) {
   const { seller, summary, processing, queries } = report;
   const identifiers = [
@@ -45,7 +55,7 @@ export function ReportView({ report, sha256, shared, isOwner, saved }: { report:
       {report.partial && (
         <p className="mt-6 rounded-lg bg-mixed-wash px-4 py-3 text-mixed">
           <strong>This report is incomplete.</strong> {processing.queriesFailed} of {queries.length} queries to SN13 failed
-          ({sources.filter((s) => s.failed > 0).map((s) => `${s.name}: ${s.failed} of ${s.total}`).join(", ")}), so some posts may be missing.
+          ({sources.filter((s) => s.failed > 0).map((s) => `${s.name}: ${s.failed} of ${s.total}`).join(", ")}), so some posts may be missing.{unevenFailures(queries)}
         </p>
       )}
 

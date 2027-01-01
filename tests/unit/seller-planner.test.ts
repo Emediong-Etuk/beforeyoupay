@@ -31,7 +31,7 @@ describe("search input", () => {
 
 describe("query planner", () => {
   const now = new Date("2027-01-01T12:00:30Z");
-  const plan = (maxQueries: number, extra = {}) => planQueries(seller(extra), { maxQueries, limit: 40, windowDays: 90, now });
+  const plan = (maxQueries: number, extra = {}) => planQueries(seller(extra), { maxQueries, limit: 15, wideLimit: 40, windowDays: 90, now });
 
   it("plans as many positive as problem queries at every limit", () => {
     for (let max = 2; max <= 16; max++) {
@@ -49,11 +49,12 @@ describe("query planner", () => {
       expect.objectContaining({ source: "x", keywords: ["@zulakart", "zulakart.com"], keywordMode: "any" }),
     );
   });
-  it("puts the community first on Reddit and stays within five keywords", () => {
+  it("uses only the query shapes that SN13 answered in live tests", () => {
     for (const q of plan(16, { handle: "zulakart" })) {
-      if (q.source === "reddit") expect(q.keywords[0]).toBe("r/all");
+      expect(q.keywords.includes("r/all")).toBe(q.source === "reddit" && q.keywordMode === "any");
       expect(q.keywords.length).toBeLessThanOrEqual(5);
     }
+    expect(plan(11, { handle: "zulakart" }).filter((q) => q.limit === 40).map((q) => q.source)).toEqual(["x", "reddit"]);
   });
   it("uses a whole-minute window of the requested length", () => {
     expect(plan(2)[0]).toMatchObject({ startDate: "2026-10-03T12:00:00.000Z", endDate: "2027-01-01T12:00:00.000Z" });

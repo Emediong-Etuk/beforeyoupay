@@ -47,7 +47,7 @@ test("a guest goes from the home page to a report with good and bad posts @mobil
 
 test("progress comes from the server's stored stage", async ({ page }) => {
   await search(page, "Slowshop");
-  await expect(page.getByText(/^\d of 9 queries answered|^\d of 8 queries answered/)).toBeVisible();
+  await expect(page.getByText(/^\d+ of 11 queries answered/)).toBeVisible();
   await accessible(page);
   const status = await page.request.get(page.url().replace("/searches/", "/api/v1/searches/"));
   expect(await status.json()).toMatchObject({ status: "running", stage: "querying" });
