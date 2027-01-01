@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { CATEGORIES, classify } from "@/lib/pipeline/classify";
+import { CATEGORIES, classify, sellerMentions } from "@/lib/pipeline/classify";
 import { matchSeller } from "@/lib/pipeline/match";
 import { record } from "../helpers";
 import { EXAMPLES, SELLER } from "./dataset";
@@ -8,7 +8,7 @@ import { EXAMPLES, SELLER } from "./dataset";
 const pct = (a: number, b: number) => (b === 0 ? "n/a" : `${((100 * a) / b).toFixed(1)}% (${a}/${b})`);
 
 it("measures matching and categories on the hand-labelled set", () => {
-  const rows = EXAMPLES.map((e) => ({ e, match: matchSeller(SELLER, record(e.text), null).status, c: classify(record(e.text)) }));
+  const rows = EXAMPLES.map((e) => ({ e, match: matchSeller(SELLER, record(e.text), null).status, c: classify(record(e.text), false, sellerMentions(SELLER)) }));
   const strong = rows.filter((r) => r.match === "confirmed" || r.match === "likely");
   const strongRight = strong.filter((r) => r.e.related === true).length;
   const related = rows.filter((r) => r.e.related === true);

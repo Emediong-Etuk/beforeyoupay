@@ -1,5 +1,5 @@
 import type { Platform, SourceRecord } from "../sn13/types";
-import { CATEGORIES, classify, describe, type Category, type CategoryHit, type Signal } from "./classify";
+import { CATEGORIES, classify, sellerMentions, describe, type Category, type CategoryHit, type Signal } from "./classify";
 import { contentKey, groupDuplicates } from "./dedupe";
 import { makeExcerpt } from "./excerpt";
 import { matchSeller, type Match, type MatchStatus } from "./match";
@@ -129,13 +129,14 @@ export function reviewRecords(
   }
   const reviewed: ReviewedRecord[] = [];
   let unrelated = 0;
+  const mentions = sellerMentions(seller);
   for (const { record, querySeqs } of merged.values()) {
     const match = matchSeller(seller, record, authorHash(record.platform));
     if (match.status === "unrelated") {
       unrelated++;
       continue;
     }
-    const { signal, categories, note } = classify(record, match.fromSeller);
+    const { signal, categories, note } = classify(record, match.fromSeller, mentions);
     const kept = { ...match, status: match.status };
     reviewed.push({ record, querySeqs, match: kept, signal, categories, note, relevance: relevance(kept, signal, categories, record.publishedAt, now) });
   }

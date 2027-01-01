@@ -47,7 +47,7 @@ describe("identity matching", () => {
     expect(match({ name: "Zula Kart" }, "nothing here").status).toBe("unrelated");
   });
   it("treats regex characters in names as text", () => {
-    expect(match({ name: "A+ (Zulax)" }, "A+ (Zulax) is fine").status).toBe("likely");
+    expect(match({ name: "A+ (Zulax)" }, "A+ (Zulax) is a fine shop").status).toBe("likely");
   });
 });
 
@@ -58,4 +58,17 @@ it("judges distinctiveness", () => {
 it("spots look-alike handles", () => {
   for (const h of ["zulakart1", "zula_kart", "zulakartofficial", "zu1akart"]) expect(isLookalike("zulakart", h)).toBe(true);
   for (const h of ["zulakart", "elonmusk", "zula"]) expect(isLookalike("zulakart", h)).toBe(false);
+});
+
+describe("names that are also ordinary words", () => {
+  const konga = seller({ name: "Konga", handle: null, domain: null });
+  const status = (text: string) => matchSeller(konga, record(text), null).status;
+  it.each([
+    "Seats in DR Konga are limited",
+    "Selling Donkey Konga for $40, bongos included",
+    "That Konga sound alone gives me goosebumps",
+    "dumb konga with no source",
+  ])("keeps %j for the reader to check", (text) => expect(status(text)).toBe("possible"));
+  it.each(["I remember buying from Konga", "Is this how Konga handles customer complaints?", "konga refund my money"])(
+    "accepts %j", (text) => expect(status(text)).toBe("likely"));
 });

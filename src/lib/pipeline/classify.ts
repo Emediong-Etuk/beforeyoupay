@@ -32,7 +32,8 @@ const PROBLEMS: Rule[] = [
   { category: "refund_payment", pattern: /\brefund (?:your|their|ur) (?:customers?|buyers?|clients?)\b/i },
   { category: "refund_payment", pattern: /\b(?:kindly|please|pls|plz|just) (?:\w+ )?refund\b(?! policy)|\bpay back my (?:money|cash)\b/i },
   { category: "refund_payment", pattern: /\brefund\b[^.!?\n]{0,20}\b(?:is|has been|remains) (?:still )?(?:outstanding|overdue|delayed|unpaid)\b/i },
-  { category: "product_quality", pattern: /\b(?:full of|filled with|nothing but|bought|buy|bought me) (?:\w+ )?(?:fake|counterfeit|substandard)\b/i },
+  { category: "product_quality", pattern: /\b(?:received|got|sent me|delivered)\b[^.!?\n]{0,40}\binstead\b|\binstead of\b[^.!?\n]{0,60}\bi (?:received|got|was sent)\b/i },
+  { category: "product_quality", pattern: /\b(?:full of|filled with|with their|nothing but|bought|buy|bought me) (?:\w+ )?(?:fake|counterfeit|substandard)\b/i },
   { category: "product_quality", pattern: /\b(?:poor|bad|terrible|low|awful|horrible|inferior)[- ]quality\b|\bquality (?:is|was) (?:\w+ )?(?:poor|bad|terrible|awful|trash|rubbish|low)\b/i },
   { category: "product_quality", pattern: /\b(?:not (?:as described|what i ordered|like the (?:picture|photo)s?)|nothing like the (?:picture|photo)s?|stopped working (?:after|within)|wrong (?:item|size|colou?r|product|order))\b/i },
   { category: "impersonation", pattern: /\b(?:fake|cloned?|impersonat\w+|parody|copycat|phishing|spoof\w*|bogus) (?:\w+ ){0,2}(?:accounts?|pages?|profiles?|websites?|sites?|handles?|agents?|numbers?|emails?|messages?|sms|links?|shops?|stores?)\b/i },
@@ -41,7 +42,9 @@ const PROBLEMS: Rule[] = [
 ];
 
 // An allegation that names no specific event. Kept as a reported problem, never turned into a finding of fraud.
-const ALLEGATION = /\b(?:scam(?:s|med|mer|mers|ming)?|fraud(?:sters?|ulent)?|rip[- ]?off|ripped (?:me|us) off|thie(?:f|ves)|avoid (?:this|them|like)|stay away from|beware of|do not (?:buy|order|patronize)|don['’]t (?:buy|order|patronize)|worst (?:customer service|experience|company|seller|store|shop)|terrible (?:customer )?service|disappointed (?:with|in|by))\b/i;
+const ALLEGATION = /\b(?:refused to help|worst (?:purchase|mistake)|disappointing experience|scam(?:s|med|mer|mers|ming)?|fraud(?:sters?|ulent)?|rip[- ]?off|ripped (?:me|us) off|thie(?:f|ves)|avoid (?:this|them|like)|stay away from|beware of|do not (?:buy|order|patronize)|don['’]t (?:buy|order|patronize)|worst (?:customer service|experience|company|seller|store|shop)|terrible (?:customer )?service|disappointed (?:with|in|by))\b/i;
+
+const NOT_RECOMMENDED = /\b(?:do not|don['’]t|won['’]t|wouldn['’]t|would not|never|can['’]?t|cannot) (?:\w+ )?recommend (?:it|them|anyone|getting|buying|ordering|shopping|using|this)\b/i;
 
 const POSITIVES: RegExp[] = [
   new RegExp(`\\b(?:just |finally |already )?(?:received|got) my (?:\\w+ ){0,2}${GOODS}\\b(?![^.!?\\n]{0,40}\\b(?:but|broken|damaged|wrong|fake|late)\\b)`, "i"),
@@ -65,10 +68,31 @@ const QUESTION = /\b(?:has any(?:one|body)|anyone (?:here |ever )?(?:tried|used|
 const ASKING = /\b(?:(?:would|will|can|do|could) (?:you|u|y['’]?all|they|anyone|someone)|please|pls|kindly)\s*$/i;
 const HYPOTHETICAL = /\b(?:if|in case|unless|whether|when(?:ever)?) (?:\S+ ){0,6}$/i;
 
+const LONG_POST = 400;
+const NEAR_MENTION = 250;
+
+/** "I recommend it" or "I recommend <seller>", but not "I recommend two podcasts". */
+function recommendsSeller(after: string, near: RegExp): boolean {
+  if (/^\s*(?:$|[.!,;)\n]|(?:it|them|you|buying|ordering|shopping|using|this (?:shop|store|seller|vendor|site|app|page))\b)/i.test(after)) return true;
+  const start = after.replace(/^\s*(?:the )?/i, "").slice(0, 80);
+  return start.search(new RegExp(near.source, near.flags.replace("g", ""))) === 0;
+}
+
+/** Finds the seller's name, username or website in a post. */
+export function sellerMentions(seller: { name: string; handle: string | null; domain: string | null }): RegExp {
+  const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const terms = [seller.name.trim(), seller.handle && `@${seller.handle}`, seller.domain].filter((t): t is string => Boolean(t));
+  return new RegExp(terms.map((t) => escape(t).replace(/\s+/g, "\\s+")).join("|"), "giu");
+}
+
 /** First match that isn't negated ("not a scam") or conditional ("if it never arrives"). */
-function find(pattern: RegExp, text: string, allowNegated = false, allowAsking = true): string | null {
+function find(pattern: RegExp, text: string, allowNegated = false, allowAsking = true, near?: RegExp): string | null {
   const global = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`);
+  const mentions = near && text.length > LONG_POST ? [...text.matchAll(near)].map((m) => m.index) : [];
   for (const match of text.matchAll(global)) {
+    // A long post can praise a podcast and mention the shop ten sentences later.
+    if (mentions.length > 0 && !mentions.some((at) => Math.abs(at - match.index) <= NEAR_MENTION)) continue;
+    if (near && /recommend(?:ed)?$/i.test(match[0]) && !recommendsSeller(text.slice(match.index + match[0].length), near)) continue;
     const clause = text.slice(Math.max(0, match.index - 60), match.index).split(/[.!?\n,;]/).pop() ?? "";
     if (HYPOTHETICAL.test(clause)) continue;
     if (!allowAsking && (ASKING.test(clause) || ASKING.test(clause + match[0].replace(/\s*recommend(?:ed)?$/i, "")))) continue;
@@ -83,7 +107,7 @@ function find(pattern: RegExp, text: string, allowNegated = false, allowAsking =
  * Keyword rules, not a model: each category points to the words that triggered it. Anything that
  * doesn't clearly describe a purchase experience stays "other", with a neutral signal.
  */
-export function classify(record: Pick<SourceRecord, "title" | "text">, fromSeller = false): Classification {
+export function classify(record: Pick<SourceRecord, "title" | "text">, fromSeller = false, near?: RegExp): Classification {
   const text = [record.title, record.text].filter(Boolean).join(".\n").replace(/https?:\/\/\S+/g, " ");
   const other = (note: string | null): Classification => ({ signal: "neutral", categories: [{ category: "other", evidence: null }], note });
   if (fromSeller) return other("Posted by the searched account itself, so it is not counted as a customer's experience.");
@@ -91,15 +115,15 @@ export function classify(record: Pick<SourceRecord, "title" | "text">, fromSelle
   const problems = new Map<Category, string>();
   for (const { category, pattern } of PROBLEMS) {
     if (problems.has(category)) continue;
-    const evidence = find(pattern, text);
+    const evidence = find(pattern, text, false, true, near);
     if (evidence) problems.set(category, evidence);
   }
   let positive: string | null = null;
   for (const pattern of POSITIVES) {
-    positive = find(pattern, text, /never|no \(|no fakes/.test(pattern.source), false);
+    positive = find(pattern, text, /never|no \(|no fakes/.test(pattern.source), false, near);
     if (positive) break;
   }
-  const allegation = find(ALLEGATION, text);
+  const allegation = find(ALLEGATION, text, false, true, near) ?? find(NOT_RECOMMENDED, text, true, true);
 
   const experience = problems.size > 0;
   if (!experience && PROMOTION.test(text)) return other("Reads like an advertisement, so it is not counted as a customer's experience.");

@@ -27,6 +27,20 @@ const NAME_SUFFIX = new Set(
   nigeria ng ghana kenya uk usa egypt africa black pay`.split(/\s+/),
 );
 
+// A name on its own can be a word in another language, a surname or a game. Words like these nearby make it a shop.
+const SHOPPING = new RegExp(
+  `\\b(?:order(?:s|ed|ing)?|b(?:uy|uying|ought)|sell(?:s|ing|ers?)?|sold|shop(?:s|ping|ped|pers?)?|stores?|vendors?|merchants?|customers?|` +
+  `purchas\\w*|refund\\w*|deliver\\w*|shipp\\w*|package|parcel|pick[- ]?up|dispatch\\w*|price[sd]?|cheap\\w*|expensive|discounts?|vouchers?|deals|` +
+  `sales|products?|items?|returned|paid|payment|pay|app|website|online|e-?commerce|marketplace|affiliate|black friday|customer (?:care|service)|` +
+  `scam\\w*|legit|fake|counterfeit|hiring|founder|startup|sneakers|shoes|sent me|got from|issues? with|problems? with|wrong size|branch|complain\\w*|restock\\w*)\\b`, "i");
+const PLAIN_BEFORE = new Set(
+  `a an the and or but if so as at by for from in into of on to with via vs versus is are was were has have had do does did will would can could
+  should why how what when where who which this that these those my your our their his her i we you they it not no yes only even just also than
+  like love hate avoid try use using used buy buying bought order ordering ordered sell shop shopping visit check dear hello hi hey please
+  thanks thank guys guy about between against dealing because since while after before through without compared`.split(/\s+/),
+);
+const NEARBY = 120;
+
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const wordIn = (haystack: string, needle: string) => ` ${haystack} `.includes(` ${needle} `);
 
@@ -59,11 +73,29 @@ export function isLookalike(handle: string, other: string): boolean {
   return a === b || editDistance(a, b) <= (a.length >= 8 ? 2 : 1) || a.startsWith(b) || b.startsWith(a);
 }
 
+/** Is there a mention of the name with shopping words close to it? */
+function aboutShopping(text: string, name: string): boolean {
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${escape(name.trim()).replace(/\s+/g, "[\\s._-]*")}(?![\\p{L}\\p{N}])`, "giu");
+  return [...text.matchAll(pattern)].some((m) =>
+    SHOPPING.test(`${text.slice(Math.max(0, m.index - NEARBY), m.index)} ${text.slice(m.index + m[0].length, m.index + m[0].length + NEARBY)}`));
+}
+
+/** "Donkey Mama Gold": every mention follows another capitalised word, so it is probably a different name. */
+function endOfLongerName(text: string, name: string): string | null {
+  const pattern = new RegExp(`(?:([\\p{L}\\p{N}]+) )?(?<![\\p{L}\\p{N}])${escape(name.trim()).replace(/\s+/g, "\\s+")}(?![\\p{L}\\p{N}])`, "giu");
+  const before = [...text.matchAll(pattern)].map((m) => m[1]);
+  const isName = (w: string | undefined) => w !== undefined && /^\p{Lu}/u.test(w) && !PLAIN_BEFORE.has(w.toLowerCase()) && !NAME_SUFFIX.has(w.toLowerCase());
+  return before.length > 0 && before.every(isName) ? before[0]! : null;
+}
+
+const mostlyCapitals = (text: string) => {
+  const letters = text.replace(/[^\p{L}]/gu, "");
+  return letters.length === 0 || letters.replace(/[^\p{Lu}]/gu, "").length / letters.length > 0.4;
+};
+
 /** "Mama Gold Restaurant" is probably not "Mama Gold". Only judged in normally capitalised text. */
 function partOfLongerName(text: string, name: string): string | null {
-  const letters = text.replace(/[^\p{L}]/gu, "");
-  const upper = letters.replace(/[^\p{Lu}]/gu, "").length;
-  if (letters.length === 0 || upper / letters.length > 0.4) return null;
+  if (mostlyCapitals(text)) return null;
   const pattern = escape(name.trim()).replace(/\s+/g, "\\s+");
   const next = new RegExp(`(?<![\\p{L}\\p{N}])${pattern} (\\p{Lu}\\p{Ll}[\\p{L}\\p{N}]*)`, "iu").exec(text)?.[1];
   // The "i" flag also lets lower-case words match \p{Lu}, so the capital is checked here.
@@ -114,6 +146,11 @@ export function matchSeller(seller: Seller, record: SourceRecord, sellerAuthorHa
     const longer = partOfLongerName(raw, seller.name);
     if (longer) {
       return result("possible", [exact, `The name may be part of a longer one: “${seller.name} ${longer}”`]);
+    }
+    const earlier = mostlyCapitals(raw) ? null : endOfLongerName(raw, seller.name);
+    if (earlier) return result("possible", [exact, `The name may be part of a longer one: “${earlier} ${seller.name}”`]);
+    if (context.length === 0 && !aboutShopping(raw, seller.name)) {
+      return result("possible", [exact, "Nothing near the name is about buying or selling, so it may mean something else"]);
     }
     if (isDistinctive(seller.name)) return result("likely", [exact, ...contextReasons]);
     if (context.length > 0) return result("likely", [exact, ...contextReasons]);
