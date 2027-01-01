@@ -79,7 +79,7 @@ export function ReportView({ report, sha256, shared, isOwner, saved }: { report:
                 ))}
               </dl>}
               <p className="mt-6 text-base text-soft">
-                These are counts of posts, not of people or proven events. {plural(summary.findings, "post")} from {plural(summary.distinctAuthors, "known account")}
+                These are counts of posts, not of people or proven events. Fixed word rules sort them and miss many complaints, so read the neutral posts too. {plural(summary.findings, "post")} from {plural(summary.distinctAuthors, "known account")}
                 {summary.unknownAuthors > 0 && ` and ${plural(summary.unknownAuthors, "post")} with no account given`}
                 {processing.duplicatesGrouped > 0 && `, after grouping ${plural(processing.duplicatesGrouped, "repost or copy", "reposts and copies")}`}.
                 {summary.oldest && ` The oldest is from ${formatDate(summary.oldest)}, the newest from ${formatDate(summary.newest)}, and ${summary.last90Days} ${summary.last90Days === 1 ? "is" : "are"} from the last 90 days.`}

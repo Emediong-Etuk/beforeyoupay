@@ -21,6 +21,8 @@ const PROBLEMS: Rule[] = [
   { category: "delivery", pattern: /\b(?:delivery|shipping|order|package|parcel) (?:is|was|has been|keeps? (?:being|getting)) (?:so |very |really |badly )?(?:late|delayed|missing|lost|overdue)\b/i },
   { category: "delivery", pattern: /\b(?:late|delayed|failed|terrible|awful|worst|poor|slow|horrible) (?:delivery|shipping|deliveries)\b/i },
   { category: "delivery", pattern: /\bnon[- ]?delivery\b/i },
+  { category: "delivery", pattern: /\bstill (?:has |have )?(?:not|n['’]t) (?:been )?(?:shipped|delivered|arrived|dispatched|here)\b|\bwhere(?: is|['’]s| are) (?:my|our|the other|the rest of) (?:\w+ )?(?:orders?|package|parcel|items?|delivery|stuff|money)\b|\border\b[^.!?\n]{0,40}\bwhere is it\b/i },
+  { category: "delivery", pattern: /(?<!\b(?:i|we|i['’]ve|have|i just) )\b(?:cancell?ed|delayed|postponed|rescheduled) my (?:\w+ )?(?:order|delivery|package|parcel)\b(?! (?:before|because i|after))|\b(?:delivery )?date (?:has |was )?(?:suddenly )?(?:changed|moved|pushed)\b|\bwas supposed to (?:get|receive|arrive|be delivered|come)\b/i },
   { category: "refund_payment", pattern: new RegExp(`\\b(?:(?:have|has|did|was|were|would|could|can|ca|wo|do|does|is|are)\\s?${N}|cannot|never|yet to|refus\\w+ to|still (?:have)?${N}?)\\s(?:\\w+\\s){0,3}(?:refund(?:ed|ing|s)?|(?:my|our|the) money back)\\b`, "i") },
   { category: "refund_payment", pattern: /\b(?:no|without(?: an?y?)?|denied|refused|rejected|declined|awaiting|pending|waiting (?:for|on)) (?:me |us )?(?:a |my |our |the |any )?refund\b/i },
   { category: "refund_payment", pattern: /\b(?:want|need|give me|return|give back|demand\w*|get) (?:back )?(?:my|our) (?:money|refund|cash)\b(?! worth)/i },
@@ -30,9 +32,11 @@ const PROBLEMS: Rule[] = [
   { category: "product_quality", pattern: new RegExp(`\\b(?:${GOODS}|it|they|which|that|what i got)\\b[^.!?\\n]{0,30}\\b(?:is|was|are|were|came|arrived|looks?|turned out)\\b[^.!?\\n]{0,15}\\b(?:fake|counterfeit|damaged|broken|defective|faulty|expired|torn|spoil(?:ed|t)|used|substandard|wrong)\\b`, "i") },
   { category: "product_quality", pattern: new RegExp(`\\b(?:sent|sold|sell(?:s|ing)?|gave|deliver(?:ed|s|ing)?|received|got)(?: me| us)? (?:an? |the |some )?(?:\\w+ )?(?:fake|counterfeit|damaged|broken|defective|faulty|expired|wrong|substandard|inferior)\\b`, "i") },
   { category: "refund_payment", pattern: /\brefund (?:your|their|ur) (?:customers?|buyers?|clients?)\b/i },
+  { category: "refund_payment", pattern: /\b(?:holding|withholding|withheld|keeping) (?:on to )?my (?:refund|money|cash)\b|\bstill (?:being )?charged\b|\bshould (?:\w+ ){0,2}(?:receive|get) a (?:full )?refund\b|\bonly (?:a )?(?:partial(?:ly)?|half) refund/i },
   { category: "refund_payment", pattern: /\b(?:kindly|please|pls|plz|just) (?:\w+ )?refund\b(?! policy)|\bpay back my (?:money|cash)\b/i },
   { category: "refund_payment", pattern: /\brefund\b[^.!?\n]{0,20}\b(?:is|has been|remains) (?:still )?(?:outstanding|overdue|delayed|unpaid)\b/i },
   { category: "product_quality", pattern: /\b(?:received|got|sent me|delivered)\b[^.!?\n]{0,40}\binstead\b|\binstead of\b[^.!?\n]{0,60}\bi (?:received|got|was sent)\b/i },
+  { category: "product_quality", pattern: /\b(?:i )?only (?:received|got) (?:an? |the |one |half |part )|\b(?:missing|incomplete) (?:items?|parts?|order)\b|\b(?:product|item|it|they) (?:is|was|are|were) (?:\w+ )?(?:defective|counterfeits?)\b|\b(?:product|item|it|they) (?:does|did|do)(?:n['’]t| not) work\b/i },
   { category: "product_quality", pattern: /\b(?:full of|filled with|with their|nothing but|bought|buy|bought me) (?:\w+ )?(?:fake|counterfeit|substandard)\b/i },
   { category: "product_quality", pattern: /\b(?:poor|bad|terrible|low|awful|horrible|inferior)[- ]quality\b|\bquality (?:is|was) (?:\w+ )?(?:poor|bad|terrible|awful|trash|rubbish|low)\b/i },
   { category: "product_quality", pattern: /\b(?:not (?:as described|what i ordered|like the (?:picture|photo)s?)|nothing like the (?:picture|photo)s?|stopped working (?:after|within)|wrong (?:item|size|colou?r|product|order))\b/i },
@@ -42,15 +46,15 @@ const PROBLEMS: Rule[] = [
 ];
 
 // An allegation that names no specific event. Kept as a reported problem, never turned into a finding of fraud.
-const ALLEGATION = /\b(?:refused to help|worst (?:purchase|mistake)|disappointing experience|scam(?:s|med|mer|mers|ming)?|fraud(?:sters?|ulent)?|rip[- ]?off|ripped (?:me|us) off|thie(?:f|ves)|avoid (?:this|them|like)|stay away from|beware of|do not (?:buy|order|patronize)|don['’]t (?:buy|order|patronize)|worst (?:customer service|experience|company|seller|store|shop)|terrible (?:customer )?service|disappointed (?:with|in|by))\b/i;
+const ALLEGATION = /\b(?:refused to help|(?:awful|terrible|horrible|pathetic|poor|useless|shocking) [^.!?\n]{0,25}(?:client|customer|support) (?:service|care|support)|how (?:awful|terrible|useless|pathetic)|waste of money|regret (?:buying|ordering)|was (?:a )?disaster|worst (?:purchase|mistake)|disappointing experience|scam(?:s|med|mer|mers|ming)?|fraud(?:sters?|ulent)?|rip[- ]?off|ripped (?:me|us) off|thie(?:f|ves)|avoid (?:this|them|like)|stay away from|beware of|do not (?:buy|order|patronize)|don['’]t (?:buy|order|patronize)|worst (?:customer service|experience|company|seller|store|shop)|terrible (?:customer )?service|disappointed (?:with|in|by))\b/i;
 
-const NOT_RECOMMENDED = /\b(?:do not|don['’]t|won['’]t|wouldn['’]t|would not|never|can['’]?t|cannot) (?:\w+ )?recommend (?:it|them|anyone|getting|buying|ordering|shopping|using|this)\b/i;
+const NOT_RECOMMENDED = /\b(?:do not|don['’]t|won['’]t|wouldn['’]t|would not|never|can['’]?t|cannot) (?:\w+ )?(?:recommend|trust) (?:it|them|anyone|getting|buying|ordering|shopping|using|this|these|their)\b/i;
 
 const POSITIVES: RegExp[] = [
   new RegExp(`\\b(?:just |finally |already )?(?:received|got) my (?:\\w+ ){0,2}${GOODS}\\b(?![^.!?\\n]{0,40}\\b(?:but|broken|damaged|wrong|fake|late)\\b)`, "i"),
   new RegExp(`\\b${GOODS}\\b[^.!?\\n]{0,30}\\b(?:arrived|came|delivered|got here)\\b[^.!?\\n]{0,25}\\b(?:on time|early|quickly|fast|same day|next day|safely|in perfect|in good|today|within|promptly|as described)\\b`, "i"),
   /\b(?:delivered|shipped|arrived)\b[^.!?\n]{0,40}\bin (?:good|perfect|great|excellent) (?:condition|shape|time)\b/i,
-  /\b(?:fast|quick|prompt|swift|smooth|great|excellent|amazing|timely|same[- ]day|next[- ]day) (?:delivery|shipping|service|customer service|experience)\b/i,
+  /(?<!\b(?:get|for|with|offers?|free|want|need|your|and) )\b(?:fast|quick|prompt|swift|smooth|great|excellent|amazing|timely|same[- ]day|next[- ]day) (?:delivery|shipping|service|customer service|experience)\b/i,
   /\b(?:delivery|shipping|service|experience|customer (?:service|care|support)) (?:is|was|has been) (?:so |very |really |super |always )?(?:fast|quick|great|excellent|amazing|smooth|prompt|good|superb|top[- ]notch)\b/i,
   /\b(?:i |we |would |will |can |highly |definitely |totally |strongly )(?:(?!not |never |hardly )\w+ )?recommend(?:ed)?\b/i,
   /\b(?:never (?:had|have) (?:an?y? )?(?:issues?|problems?|bad experiences?)|no (?:issues?|problems?|complaints?) (?:so far|with|at all|from))\b/i,
@@ -65,7 +69,7 @@ const NEGATORS = /\b(?:not|never|no|n['’]t|haven['’]t|hasn['’]t|hadn['’]
 const PROMOTION = /\b(?:dm (?:me|us|to order|for)|send (?:a )?dm|link in (?:my )?bio|shop now|order now|buy now|use (?:my )?(?:promo |discount |referral )?code|call or whatsapp|whatsapp (?:us|me|:|\+?\d)|limited (?:time )?offer|\d+% off|giveaway|now available|pay on delivery|nationwide delivery|retweet|promo code|affiliate|sponsored|#ad)\b/i;
 const QUESTION = /\b(?:has any(?:one|body)|anyone (?:here |ever )?(?:tried|used|bought|ordered|know)|is (?:\S+ ){1,4}(?:legit|a scam|safe|reliable|real|trustworthy|fake)|are (?:they|these people|these guys) (?:legit|reliable|safe)|should i (?:buy|order|trust)|can i trust|how (?:do|can|long|does)|does any(?:one|body)|what(?:['’]s| is) the best|recommendations?)\b[^.!\n]*\?/i;
 /** "Would you recommend it?" and "will they refund me?" ask about an experience. They don't report one. */
-const ASKING = /\b(?:(?:would|will|can|do|could) (?:you|u|y['’]?all|they|anyone|someone)|please|pls|kindly)\s*$/i;
+const ASKING = /\b(?:(?:would|will|can|do|could) (?:you|u|y['’]?all|they|anyone|someone)|(?:any|some|runners?|shops?|sellers?|stores?|places?|sites?) (?:\w+ )?you|please|pls|kindly)\s*$/i;
 const HYPOTHETICAL = /\b(?:if|in case|unless|whether|when(?:ever)?) (?:\S+ ){0,6}$/i;
 
 const LONG_POST = 400;

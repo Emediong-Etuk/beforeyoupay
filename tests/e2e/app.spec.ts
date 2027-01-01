@@ -24,8 +24,11 @@ async function report(page: Page) {
   await page.waitForURL(/\/reports\//);
   await expect(page.getByRole("heading", { name: "Posts about Zulakart" })).toBeVisible();
 }
-const accessible = async (page: Page) =>
+const accessible = async (page: Page) => {
+  // A refresh swaps the <title> for a moment. Scan the settled page; a title that stays missing still fails here.
+  await expect(page).toHaveTitle(/\S/);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
+};
 
 test("a guest goes from the home page to a report with good and bad posts @mobile", async ({ page }) => {
   await page.goto("/");

@@ -19,6 +19,16 @@ describe("classification", () => {
     ["No fake items there, I've bought a lot", "positive"],
     ["I have shopped there since 2023 and the reasons I love it are the prices", "positive"],
     ["I will recommend it", "positive"],
+    ["I ordered this combo and I only received a stove. Where are the other items", "problem"],
+    ["They cancelled my delivery and are now holding my refund", "problem"],
+    ["My order is supposed to arrive today yet it is still not shipped", "problem"],
+    ["was supposed to get it by Friday and the date changed to 27 December", "problem"],
+    ["Cancelled the order, so why am I still being charged a delivery fee", "problem"],
+    ["How awful is their client service", "problem"],
+    ["Order before 10 and get same day delivery", "neutral"],
+    ["Are there any runners you can recommend", "neutral"],
+    ["I cancelled my order because I found it elsewhere", "neutral"],
+    ["I cancelled my order yesterday", "neutral"],
   ])("%s → %s", (text, expected) => expect(signal(text)).toBe(expected));
 });
 
