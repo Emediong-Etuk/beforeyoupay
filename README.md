@@ -38,7 +38,7 @@ Both screenshots show a real report from SN13 data:
 
 ## Videos
 
-| Pitch (1:22) | Technical walkthrough (1:39) |
+| Pitch (1:14) | Technical walkthrough (1:32) |
 | --- | --- |
 | [![Watch the pitch](docs/videos/pitch.jpg)](https://beforeyoupay-miya.onrender.com/videos/pitch.mp4) | [![Watch the technical walkthrough](docs/videos/technical.jpg)](https://beforeyoupay-miya.onrender.com/videos/technical.mp4) |
 
