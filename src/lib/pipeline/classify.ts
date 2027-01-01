@@ -29,6 +29,10 @@ const PROBLEMS: Rule[] = [
   { category: "refund_payment", pattern: /\b(?:took|stole|collected|kept|ate|run away with|ran off with|ran away with) (?:my|our|his|her|their|people['’]?s) (?:money|cash|deposit|payment)\b/i },
   { category: "product_quality", pattern: new RegExp(`\\b(?:${GOODS}|it|they|which|that|what i got)\\b[^.!?\\n]{0,30}\\b(?:is|was|are|were|came|arrived|looks?|turned out)\\b[^.!?\\n]{0,15}\\b(?:fake|counterfeit|damaged|broken|defective|faulty|expired|torn|spoil(?:ed|t)|used|substandard|wrong)\\b`, "i") },
   { category: "product_quality", pattern: new RegExp(`\\b(?:sent|sold|sell(?:s|ing)?|gave|deliver(?:ed|s|ing)?|received|got)(?: me| us)? (?:an? |the |some )?(?:\\w+ )?(?:fake|counterfeit|damaged|broken|defective|faulty|expired|wrong|substandard|inferior)\\b`, "i") },
+  { category: "refund_payment", pattern: /\brefund (?:your|their|ur) (?:customers?|buyers?|clients?)\b/i },
+  { category: "refund_payment", pattern: /\b(?:kindly|please|pls|plz|just) (?:\w+ )?refund\b(?! policy)|\bpay back my (?:money|cash)\b/i },
+  { category: "refund_payment", pattern: /\brefund\b[^.!?\n]{0,20}\b(?:is|has been|remains) (?:still )?(?:outstanding|overdue|delayed|unpaid)\b/i },
+  { category: "product_quality", pattern: /\b(?:full of|filled with|nothing but|bought|buy|bought me) (?:\w+ )?(?:fake|counterfeit|substandard)\b/i },
   { category: "product_quality", pattern: /\b(?:poor|bad|terrible|low|awful|horrible|inferior)[- ]quality\b|\bquality (?:is|was) (?:\w+ )?(?:poor|bad|terrible|awful|trash|rubbish|low)\b/i },
   { category: "product_quality", pattern: /\b(?:not (?:as described|what i ordered|like the (?:picture|photo)s?)|nothing like the (?:picture|photo)s?|stopped working (?:after|within)|wrong (?:item|size|colou?r|product|order))\b/i },
   { category: "impersonation", pattern: /\b(?:fake|cloned?|impersonat\w+|parody|copycat|phishing|spoof\w*|bogus) (?:\w+ ){0,2}(?:accounts?|pages?|profiles?|websites?|sites?|handles?|agents?|numbers?|emails?|messages?|sms|links?|shops?|stores?)\b/i },
@@ -50,20 +54,25 @@ const POSITIVES: RegExp[] = [
   /\b(?:legit|trustworthy|reliable|trusted) (?:seller|vendor|store|shop|plug|business|site)\b|\b(?:is|are|they['’]?re|it['’]?s|very|totally|100%) (?:legit|reliable|trustworthy)\b/i,
   /\b(?:love|loved|happy with|pleased with|satisfied with|impressed (?:with|by)) (?:my|the|their|this|what i)\b/i,
   /\b(?:good|great|excellent|amazing|top|superb|nice|solid) quality\b|\bexactly (?:as described|what i ordered|like the (?:picture|photo))\b/i,
+  /\breasons? (?:why )?i (?:love|like|enjoy)\b|\bno fakes? (?:items?|products?|goods)\b|\bnot (?:selling )?fakes?\b/i,
   /\b(?:got|received|issued|processed) (?:me )?(?:my |a |the )?(?:full )?refund(?:ed)?\b|\brefunded (?:me|my money)(?! not)\b/i,
 ];
 
 const NEGATORS = /\b(?:not|never|no|n['’]t|haven['’]t|hasn['’]t|hadn['’]t|isn['’]t|aren['’]t|wasn['’]t|don['’]t|didn['’]t|wouldn['’]t|won['’]t|can['’]t|cannot|hardly|without)\s+(?:\w+\s+){0,2}$/i;
 const PROMOTION = /\b(?:dm (?:me|us|to order|for)|send (?:a )?dm|link in (?:my )?bio|shop now|order now|buy now|use (?:my )?(?:promo |discount |referral )?code|call or whatsapp|whatsapp (?:us|me|:|\+?\d)|limited (?:time )?offer|\d+% off|giveaway|now available|pay on delivery|nationwide delivery|retweet|promo code|affiliate|sponsored|#ad)\b/i;
 const QUESTION = /\b(?:has any(?:one|body)|anyone (?:here |ever )?(?:tried|used|bought|ordered|know)|is (?:\S+ ){1,4}(?:legit|a scam|safe|reliable|real|trustworthy|fake)|are (?:they|these people|these guys) (?:legit|reliable|safe)|should i (?:buy|order|trust)|can i trust|how (?:do|can|long|does)|does any(?:one|body)|what(?:['’]s| is) the best|recommendations?)\b[^.!\n]*\?/i;
+/** "Would you recommend it?" and "will they refund me?" ask about an experience. They don't report one. */
+const ASKING = /\b(?:(?:would|will|can|do|could) (?:you|u|y['’]?all|they|anyone|someone)|please|pls|kindly)\s*$/i;
 const HYPOTHETICAL = /\b(?:if|in case|unless|whether|when(?:ever)?) (?:\S+ ){0,6}$/i;
 
 /** First match that isn't negated ("not a scam") or conditional ("if it never arrives"). */
-function find(pattern: RegExp, text: string, allowNegated = false): string | null {
+function find(pattern: RegExp, text: string, allowNegated = false, allowAsking = true): string | null {
   const global = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`);
   for (const match of text.matchAll(global)) {
     const clause = text.slice(Math.max(0, match.index - 60), match.index).split(/[.!?\n,;]/).pop() ?? "";
     if (HYPOTHETICAL.test(clause)) continue;
+    if (!allowAsking && (ASKING.test(clause) || ASKING.test(clause + match[0].replace(/\s*recommend(?:ed)?$/i, "")))) continue;
+    if (/\b(?:will|would|can|do) (?:they|you|it)\s*$/i.test(clause) && /^[^.!\n]*\?/.test(text.slice(match.index))) continue;
     if (!allowNegated && NEGATORS.test(clause)) continue;
     return match[0].replace(/\s+/g, " ").trim().slice(0, 120);
   }
@@ -87,7 +96,7 @@ export function classify(record: Pick<SourceRecord, "title" | "text">, fromSelle
   }
   let positive: string | null = null;
   for (const pattern of POSITIVES) {
-    positive = find(pattern, text, /never|no \(/.test(pattern.source));
+    positive = find(pattern, text, /never|no \(|no fakes/.test(pattern.source), false);
     if (positive) break;
   }
   const allegation = find(ALLEGATION, text);

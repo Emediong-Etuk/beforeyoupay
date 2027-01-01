@@ -32,7 +32,7 @@ Reposts and texts at least 80% alike, compared by three-word sequences, are show
 
 ## No score
 
-There is no safety or scam score. Counts are counts of posts, not of people, victims or proven events.
+There is no safety or scam score. Counts by type and topic leave out possible and uncertain matches, because those posts may be about someone else. Counts are counts of posts, not of people, victims or proven events.
 
 ## Fingerprint
 

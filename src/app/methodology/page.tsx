@@ -27,7 +27,7 @@ export default function Methodology() {
       <p>Adverts, questions, hypothetical statements and the seller&apos;s own posts stay neutral. So does anything unclear. The patterns are written for English. Posts in other languages appear, but mostly as “Other or unclear”. Sarcasm and slang are sometimes misread.</p>
 
       <h2>Grouping copies</h2>
-      <p>Reposts and near-identical posts are shown once, with links to the copies. Counts are counts of posts. They are not counts of people, buyers or incidents.</p>
+      <p>Reposts and near-identical posts are shown once, with links to the copies. Counts are counts of posts. They are not counts of people, buyers or incidents. Counts by type and topic leave out posts that may be about someone else.</p>
 
       <h2 id="limits">What to keep in mind</h2>
       <ul>

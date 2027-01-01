@@ -71,16 +71,19 @@ export function ReportView({ report, sha256, shared, isOwner, saved }: { report:
           <section aria-labelledby="overview" className="mt-10 grid gap-8 rounded-2xl border border-line bg-card p-6 sm:p-8 lg:grid-cols-[1.1fr_1fr]" data-tour="overview">
             <div>
               <h2 id="overview" className="text-2xl">What the posts say</h2>
-              <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+              {review === summary.findings ? (
+                <p className="mt-5 max-w-[50ch]">No post clearly names this seller, so there is nothing to count. The posts below use a similar or common name.</p>
+              ) : <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
                 {([["Reported problems", summary.bySignal.problem, "text-problem"], ["Good experiences", summary.bySignal.positive, "text-positive"], ["Mixed", summary.bySignal.mixed, "text-mixed"], ["Neutral", summary.bySignal.neutral, "text-soft"]] as const).map(([label, n, color]) => (
                   <div key={label} className="flex flex-col-reverse justify-end"><dt className="text-base leading-snug text-soft">{label}</dt><dd className={`font-display text-4xl font-semibold tabular-nums ${color}`}>{n}</dd></div>
                 ))}
-              </dl>
+              </dl>}
               <p className="mt-6 text-base text-soft">
                 These are counts of posts, not of people or proven events. {plural(summary.findings, "post")} from {plural(summary.distinctAuthors, "known account")}
                 {summary.unknownAuthors > 0 && ` and ${plural(summary.unknownAuthors, "post")} with no account given`}
                 {processing.duplicatesGrouped > 0 && `, after grouping ${plural(processing.duplicatesGrouped, "repost or copy", "reposts and copies")}`}.
                 {summary.oldest && ` The oldest is from ${formatDate(summary.oldest)}, the newest from ${formatDate(summary.newest)}, and ${summary.last90Days} ${summary.last90Days === 1 ? "is" : "are"} from the last 90 days.`}
+                {review > 0 && review < summary.findings && ` The counts by type and topic leave out ${plural(review, "post")} that may be about someone else.`}
               </p>
             </div>
             <div className="lg:border-l lg:border-line lg:pl-8">

@@ -16,7 +16,10 @@ const GENERIC = new Set(
   mart mall fashion style styles beauty hair shoes bags clothing wears wear kitchen food foods gadget gadgets phone phones
   tech electronics home house world global express delivery deals deal sales sale buy sell direct official group company co
   ltd limited inc llc ng uk us usa africa nigeria lagos london luxury royal classic quality cheap first star prime gold
-  golden smart super mega mini city life love apple orange target gap next amazon boots currys key wish shein bolt uber`.split(/\s+/),
+  golden smart super mega mini city life love apple orange target gap next amazon boots currys key wish shein bolt uber
+  perfect trust trusted faith hope grace blessed divine unique elite supreme ultimate happy beautiful pretty simple easy
+  fast quick fresh clean green blue black white red pink sweet lovely dream dreams star stars sun moon light bright power
+  choice value plus pro max point place corner people family friends time day world great nice fine rich king queen`.split(/\s+/),
 );
 // Words that often follow a seller's name without making it a different name.
 const NAME_SUFFIX = new Set(

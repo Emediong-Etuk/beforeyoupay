@@ -61,6 +61,7 @@ export type Finding = {
 
 export type ReportSummary = {
   findings: number;
+  /** Signals and topics leave out possible and uncertain matches, which may be about someone else. */
   bySignal: Record<Signal, number>;
   byCategory: Record<Category, number>;
   byMatch: Record<Exclude<MatchStatus, "unrelated">, number>;
@@ -187,13 +188,14 @@ export function summarize(grouped: GroupedFinding[], now: Date): ReportSummary {
   const findings = grouped.map((g) => g.finding);
   const tally = <K extends string>(keys: readonly K[], of: (f: Finding) => readonly K[]) =>
     Object.fromEntries(keys.map((k) => [k, findings.filter((f) => of(f).includes(k)).length])) as Record<K, number>;
+  const ifClear = <K>(f: Finding, keys: K[]): K[] => (f.match.needsReview ? [] : keys);
   const dates = findings.map((f) => f.publishedAt).filter((d): d is string => d !== null).sort();
   const authors = grouped.map((g) => g.record.authorHash && `${g.record.platform}:${g.record.authorHash}`);
   const recent = new Date(now.getTime() - 90 * 86_400_000).toISOString();
   return {
     findings: findings.length,
-    bySignal: tally(["problem", "positive", "mixed", "neutral"], (f) => [f.signal]),
-    byCategory: tally(CATEGORIES, (f) => f.categories.map((c) => c.category)),
+    bySignal: tally(["problem", "positive", "mixed", "neutral"], (f) => ifClear(f, [f.signal])),
+    byCategory: tally(CATEGORIES, (f) => ifClear(f, f.categories.map((c) => c.category))),
     byMatch: tally(["confirmed", "likely", "possible", "uncertain"], (f) => [f.match.status]),
     byPlatform: tally(["x", "reddit"], (f) => [f.platform]),
     fromSeller: findings.filter((f) => f.fromSeller).length,
