@@ -1,0 +1,24 @@
+const MAX = 600;
+
+/** Removes contact and account details that a post may contain about private people. */
+export function redactPersonal(text: string): string {
+  return text
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]*\w/g, "[email removed]")
+    .replace(/(?<![\w/.#-])\+?\d(?:[\s().-]?\d){8,15}(?![\w/-])/g, "[number removed]");
+}
+
+/** Keeps the start of the post, or the part around the matched words when they come later. */
+export function makeExcerpt(title: string | null, text: string, around: (string | null)[]): { text: string; truncated: boolean } {
+  const full = redactPersonal([title, text].filter(Boolean).join("\n\n"));
+  if (full.length <= MAX) return { text: full, truncated: false };
+  const lower = full.toLowerCase();
+  const at = around
+    .map((needle) => (needle ? lower.indexOf(needle.toLowerCase()) : -1))
+    .filter((i) => i >= 0)
+    .sort((a, b) => b - a)[0] ?? 0;
+  const start = at < MAX - 150 ? 0 : Math.min(at - 250, full.length - MAX);
+  let slice = full.slice(start, start + MAX);
+  if (start > 0) slice = `…${slice.replace(/^\S*\s/, "")}`;
+  if (start + MAX < full.length) slice = `${slice.replace(/\s\S*$/, "")}…`;
+  return { text: slice, truncated: true };
+}
