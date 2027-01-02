@@ -1,84 +1,100 @@
 1
-00:00:00,350 --> 00:00:07,406
-BeforeYouPay is one Next.js app, one Postgres database, and one source of posts:
+00:00:00,350 --> 00:00:07,621
+BeforeYouPay is one Next.js app, one Postgres database, and two Bittensor subnets.
 
 2
-00:00:07,406 --> 00:00:09,170
-Bittensor subnet 13.
+00:00:07,621 --> 00:00:12,410
+Subnet 13 finds the posts. Subnet 64 reads their tone.
 
 3
-00:00:10,120 --> 00:00:15,230
+00:00:13,360 --> 00:00:18,383
 When a search starts, the server plans up to 11 queries for X and Reddit.
 
 4
-00:00:15,230 --> 00:00:20,130
+00:00:18,383 --> 00:00:23,199
 Searches for problems are balanced with searches for good experiences.
 
 5
-00:00:21,080 --> 00:00:22,406
+00:00:24,149 --> 00:00:25,480
 Nothing is hidden.
 
 6
-00:00:22,406 --> 00:00:27,933
-The report lists every query, with its time, its row count, and its result.
+00:00:25,480 --> 00:00:28,214
+The report says what each subnet did,
 
 7
-00:00:27,933 --> 00:00:30,070
-If one fails, that shows too.
+00:00:28,214 --> 00:00:32,056
+and lists every query, with its time and its result.
 
 8
-00:00:31,020 --> 00:00:32,534
-This is the client.
+00:00:32,056 --> 00:00:34,199
+If one fails, that shows too.
 
 9
-00:00:32,534 --> 00:00:36,757
-It has a timeout, limited retries and strict parsing.
+00:00:35,149 --> 00:00:37,793
+This is the client for subnet 13.
 
 10
-00:00:36,757 --> 00:00:41,300
-The API only accepts HTTP/2, so it has its own transport.
+00:00:37,793 --> 00:00:42,039
+It has a timeout, limited retries and strict parsing.
 
 11
-00:00:42,250 --> 00:00:45,131
-Matching uses readable rules, not a black box.
+00:00:42,990 --> 00:00:45,502
+And this code checks the AI model.
 
 12
-00:00:45,131 --> 00:00:49,390
-Here are the reasons for this match, and for the topic it was given.
+00:00:45,502 --> 00:00:49,715
+Good or bad counts only with a quote that is in the post.
 
 13
-00:00:50,340 --> 00:00:53,688
-This check shows that the stored report hasn't changed.
+00:00:49,715 --> 00:00:54,520
+If subnet 64 fails, word rules take over, and the report says so.
 
 14
-00:00:53,688 --> 00:00:58,560
-It's a fingerprint, not a blockchain transaction, and it can't make a post true.
+00:00:55,470 --> 00:00:58,401
+The model never decides who a post is about.
 
 15
-00:00:59,510 --> 00:01:04,110
-These numbers are measured on this deployment, failures included.
+00:00:58,401 --> 00:01:01,800
+Readable rules do that, and here are their reasons.
 
 16
-00:01:05,060 --> 00:01:10,770
-Unit, integration, and browser tests, with accessibility checks, run on every push.
+00:01:02,750 --> 00:01:06,445
+This check shows that the stored report hasn't changed.
 
 17
-00:01:11,720 --> 00:01:14,057
-We also tested it on real posts.
+00:01:06,445 --> 00:01:11,820
+It's a fingerprint, not a blockchain transaction, and it can't make a post true.
 
 18
-00:01:14,057 --> 00:01:18,585
-In the final test, all 29 clear matches were the right seller.
+00:01:12,770 --> 00:01:17,490
+These numbers are measured on this deployment, for both subnets, failures included.
 
 19
-00:01:18,585 --> 00:01:23,040
-But it caught only 3 of 7 complaints, and none of the praise.
+00:01:18,440 --> 00:01:24,130
+Unit, integration, and browser tests, with accessibility checks, run on every push.
 
 20
-00:01:23,990 --> 00:01:27,266
-So the counts are a starting point, not a verdict.
+00:01:25,080 --> 00:01:27,760
+We also tested it on real posts.
 
 21
-00:01:27,266 --> 00:01:31,460
+00:01:27,760 --> 00:01:31,194
+Word rules caught only 3 of 7 complaints.
+
+22
+00:01:31,194 --> 00:01:33,875
+The model on subnet 64 caught 6.
+
+23
+00:01:33,875 --> 00:01:37,980
+That's a small test, and it still makes mistakes.
+
+24
+00:01:38,930 --> 00:01:42,482
+So the counts are a starting point, not a verdict.
+
+25
+00:01:42,482 --> 00:01:47,030
 Coverage is partial, and every report says what it doesn't know.
 

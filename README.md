@@ -2,7 +2,7 @@
 
 **Check the evidence before you send the money.** Enter an online seller's name and get one report of what people have posted about them on X and Reddit, with dates, links and how sure each match is.
 
-**[Live app](https://beforeyoupay-miya.onrender.com)** · **[Pitch video (1:14)](https://beforeyoupay-miya.onrender.com/videos/pitch.mp4)** · **[Go-to-market summary](docs/PITCH.md)** · 2026 Bittensor Global Hackathon, **Track 3: Build with Bittensor Subnets**
+**[Live app](https://beforeyoupay-miya.onrender.com)** · **[Pitch video (1:28)](https://beforeyoupay-miya.onrender.com/videos/pitch.mp4)** · **[Go-to-market summary](docs/PITCH.md)** · 2026 Bittensor Global Hackathon, **Track 3: Build with Bittensor Subnets**
 
 > **Live with real data.** Every post comes from Bittensor subnet 13 (SN13) through the Macrocosmos API. [See a real report](https://beforeyoupay-miya.onrender.com/reports/d48dd075-bf91-4201-ac47-6ccf86ed18b4).
 
@@ -52,11 +52,11 @@ A quick search on X is faster for one look. BeforeYouPay does the sorting that f
 
 ## Videos
 
-| Pitch (1:14) | Technical walkthrough (1:32) |
+| Pitch (1:28) | Technical walkthrough (1:48) |
 | --- | --- |
 | [![Watch the pitch](docs/videos/pitch.jpg)](https://beforeyoupay-miya.onrender.com/videos/pitch.mp4) | [![Watch the technical walkthrough](docs/videos/technical.jpg)](https://beforeyoupay-miya.onrender.com/videos/technical.mp4) |
 
-Recorded on the live site on 1 January 2027, with one real search. Only the wait was cut, and the videos say so. The voice is AI-generated with [ElevenLabs](https://elevenlabs.io). [Transcript and details](docs/DEMO_SCRIPT.md).
+Recorded on the live site on 2 January 2027, with one real search that used both subnets. Only the wait was cut, and the videos say so. The voice is AI-generated with [ElevenLabs](https://elevenlabs.io). [Transcript and details](docs/DEMO_SCRIPT.md).
 
 ## How it uses Bittensor
 
