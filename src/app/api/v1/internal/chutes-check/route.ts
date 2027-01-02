@@ -17,8 +17,9 @@ export const POST = handle(async (request: Request) => {
   const code = (error: unknown) => (error instanceof ToneError ? error.code : "unavailable");
   const lookup = client ?? new ChutesClient({ apiKey: "none", baseUrl: e.CHUTES_BASE_URL, timeoutMs: 8000, models: e.CHUTES_MODELS.split(",") });
   const models = await lookup.available().catch(code);
+  const served = await lookup.served().catch(code);
   const probe = client
     ? await client.read("Lumo Crate", PROBE).then((r) => ({ model: r.model, readings: Object.fromEntries(r.readings) }), (error) => ({ error: code(error) }))
     : null;
-  return json({ configured: client !== null, wanted: e.CHUTES_MODELS, models, probe });
+  return json({ configured: client !== null, wanted: e.CHUTES_MODELS, models, served, probe });
 });

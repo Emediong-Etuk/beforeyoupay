@@ -33,7 +33,7 @@ Searching by hand is fine for one quick look. BeforeYouPay is for the sorting th
 
 The product needs recent public posts from more than one platform, on demand, for any name. SN13 miners collect them and validators check samples. A small team gets that through one API instead of building and running its own collectors for each platform.
 
-Reading tone needs a language model. Subnet 64 (Chutes) runs open models on independent miners, at a listed price far below one cent per report. It is built in and waits for its key. The [notes](CHUTES_INTEGRATION.md) give the status.
+Reading tone needs a language model. Subnet 64 (Chutes) runs open models on independent miners, at a listed price far below one cent per report. It is built in and waits for account credit. The [notes](CHUTES_INTEGRATION.md) give the status.
 
 ## Reaching the first users (plan)
 

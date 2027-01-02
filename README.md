@@ -62,7 +62,7 @@ Recorded on the live site on 1 January 2027, with one real search. Only the wait
 
 **Subnet 13 finds the posts. Subnet 64 reads their tone.**
 
-> **Status on 2 January 2027:** subnet 13 is live. Subnet 64 is built and tested but waits for its API key, so word rules read tone on the live site. The [Technology page](https://beforeyoupay-miya.onrender.com/about) shows the current state.
+> **Status on 2 January 2027:** subnet 13 is live. Subnet 64 is built and tested, and its key is set, but the Chutes account has no credit yet, so word rules read tone on the live site. The [Technology page](https://beforeyoupay-miya.onrender.com/about) shows the current state.
 
 ```mermaid
 flowchart LR

@@ -2,9 +2,9 @@
 
 ## Status
 
-**Built and tested, and not yet switched on.** The live site needs a `CHUTES_API_KEY`. Until then word rules read tone, and every report says so. The [Technology page](https://beforeyoupay-miya.onrender.com/about) shows the current state.
+**Built and tested, and waiting for credit.** The live site has a key and finds the model, but Chutes refuses its requests because the account has no credit. Until then word rules read tone, and every report says so. The [Technology page](https://beforeyoupay-miya.onrender.com/about) shows the current state.
 
-The same client code has been run against models on Chutes through OpenRouter, with fallback to other providers turned off. See the [evaluation](EVALUATION.md). It has not yet called Chutes directly.
+The same client code has been run against models on Chutes through OpenRouter, with fallback to other providers turned off. See the [evaluation](EVALUATION.md). No direct request to Chutes has succeeded yet.
 
 ## Why a second subnet
 

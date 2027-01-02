@@ -20,7 +20,7 @@ export default async function About() {
     ["Findings with an original link", percent(m.findingsWithLink)],
     ["Estimated data cost per report", m.estimatedUsdPerReport === null ? "No data yet" : `$${m.estimatedUsdPerReport.toFixed(3)} at $${env().SN13_USD_PER_1K_RECORDS} per 1,000 records`],
     ["Findings users marked as wrong", String(m.mismatchReports)],
-    ["Tone reading on subnet 64", m.toneConfigured ? "Connected" : "Not connected yet. Word rules are used"],
+    ["Tone reading on subnet 64", !m.toneConfigured ? "Not connected yet. Word rules are used" : m.tonePostsRead > 0 ? "Connected" : "Key added, but no successful request yet. Word rules are used"],
     ...(m.toneRequests > 0
       ? ([["Requests sent to subnet 64", m.toneRequests.toLocaleString("en-GB")], ["Subnet 64 requests that succeeded", percent(m.toneSuccessRate)], ["Posts read on subnet 64", m.tonePostsRead.toLocaleString("en-GB")], ["Subnet 64 response time, median", secs(m.medianToneSeconds)]] as [string, string][])
       : []),

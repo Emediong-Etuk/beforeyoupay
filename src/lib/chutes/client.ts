@@ -60,17 +60,21 @@ export class ChutesClient {
     }
   }
 
-  /** The wanted models that Chutes serves now, by their current ids. Ids change, so they are looked up. */
-  async available(signal = AbortSignal.timeout(8000)): Promise<string[]> {
-    if (this.ids) return this.ids;
+  /** Every model id that Chutes serves now. */
+  async served(signal = AbortSignal.timeout(8000)): Promise<string[]> {
     const { response, text } = await this.call("/v1/models", signal);
     if (!response.ok) throw new ToneError(errorFor(response.status));
-    let served: string[];
     try {
-      served = (JSON.parse(text) as { data: { id: string }[] }).data.map((m) => String(m.id));
+      return (JSON.parse(text) as { data: { id: string }[] }).data.map((m) => String(m.id));
     } catch {
       throw new ToneError("invalid_response");
     }
+  }
+
+  /** The wanted models among them, by their current ids. Ids change, so they are looked up. */
+  async available(signal = AbortSignal.timeout(8000)): Promise<string[]> {
+    if (this.ids) return this.ids;
+    const served = await this.served(signal);
     // A model can be served as a confidential-computing copy, an ordinary one, or both. The first kind is tried first.
     const ids = this.options.models.flatMap((want) => served.filter((id) => plainName(id) === want.toLowerCase()).sort((a, b) => Number(isTee(b)) - Number(isTee(a))));
     if (ids.length === 0) throw new ToneError("no_model");
