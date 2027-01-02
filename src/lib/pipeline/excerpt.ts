@@ -4,7 +4,7 @@ const MAX = 600;
 export function redactPersonal(text: string): string {
   return text
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]*\w/g, "[email removed]")
-    .replace(/(?<![\w/.#-])\+?\d(?:[\s().-]?\d){8,15}(?![\w/-])/g, "[number removed]");
+    .replace(/(?<![\w/.-])#?\+?\d(?:[\s().-]?\d){8,15}(?![\w/-])/g, "[number removed]");
 }
 
 /** Usernames in a post usually belong to other customers. Only the seller's and lookalikes of it are kept. */
