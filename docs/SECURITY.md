@@ -25,6 +25,6 @@ Security headers also include HSTS, `X-Frame-Options: DENY`, `nosniff`, a referr
 - The limit per network depends on the host's client-IP header. Set `CLIENT_IP_HEADER` correctly, or all visitors share one limit.
 - `style-src` allows inline styles, which the animation library needs.
 - Anyone with the link can read a shared report.
-- Links to X posts contain the author's username, because X builds links that way.
+- Links leave out the author's username, but opening one shows the post on X or Reddit, author included.
 
 What is stored, and for how long, is in [DATA_RETENTION.md](DATA_RETENTION.md).

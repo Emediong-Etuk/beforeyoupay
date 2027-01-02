@@ -2,23 +2,33 @@
 
 **Check the evidence before you send the money.** Enter an online seller's name and get one report of what people have posted about them on X and Reddit, with dates, links and how sure each match is.
 
-**Live app:** https://beforeyoupay-miya.onrender.com
+**[Live app](https://beforeyoupay-miya.onrender.com)** · **[Pitch video (1:14)](https://beforeyoupay-miya.onrender.com/videos/pitch.mp4)** · **[Go-to-market summary](docs/PITCH.md)** · 2026 Bittensor Global Hackathon, **Track 3: Build with Bittensor Subnets**
 
-> **Live with real data.** Every post comes from Bittensor subnet 13 (SN13) through the Macrocosmos API. [See a real report](https://beforeyoupay-miya.onrender.com/reports/b154f8dc-8139-44a3-bf73-31ac889a4ff3).
+> **Live with real data.** Every post comes from Bittensor subnet 13 (SN13) through the Macrocosmos API. [See a real report](https://beforeyoupay-miya.onrender.com/reports/cf9073e2-9093-4da7-a435-34c9bc0dce16).
 
 ![Home page of the live app](docs/screenshots/home.png)
 
-## Judge quick start
+## Judges, start here
 
-1. Open the [live app](https://beforeyoupay-miya.onrender.com). The free server sleeps when idle, so allow up to a minute.
-2. Choose **Judge tour** at the bottom of the page.
-3. Search for a well-known shop, open a post's **Details**, and choose **Check the hash** under the report.
+No account, key or wallet is needed. The free server sleeps when idle, so the first page can take about a minute.
 
-The [judge guide](docs/JUDGE_GUIDE.md) has the full walkthrough and answers to likely questions.
+1. **Do:** open the [sample report](https://beforeyoupay-miya.onrender.com/reports/cf9073e2-9093-4da7-a435-34c9bc0dce16). **See:** 112 real posts about Jumia, a large African online shop, with problems and good experiences counted separately and no score.
+2. **Do:** choose **Details** on a post. **See:** why it was matched, its date, and a link to the original.
+3. **Do:** open the list of queries under **How this report was made**. **See:** 11 live requests to SN13. Nine were answered and two timed out, and the report says so.
+4. **Do:** run the command below. **See:** the same SHA-256 hash as on the report page.
+5. **Do:** [search for a seller yourself](https://beforeyoupay-miya.onrender.com/search). **See:** each stage as the server reaches it, then your own report in about a minute.
+
+```bash
+curl -s https://beforeyoupay-miya.onrender.com/api/v1/reports/cf9073e2-9093-4da7-a435-34c9bc0dce16/payload | sha256sum
+```
+
+**Judge tour**, at the bottom of every page, shows the same things on screen. The [judge guide](docs/JUDGE_GUIDE.md) answers likely questions.
 
 ## The problem
 
-People who buy from unfamiliar sellers on social media often pay before they receive anything. Complaints about missing orders, refused refunds or copycat accounts may already be public. They are scattered across platforms, buried in reposts, and mixed with posts about other businesses with the same name. Few buyers have time to sort that out before paying a deposit.
+A seller on social media asks for a bank transfer before delivery. The buyer pays, and nothing arrives. In the UK alone, banks' customers reported about [95,830 purchase scams](https://ffnews.com/news/reading-between-the-lines-of-uk-finance-s-h1-2026-fraud-report-9557f456) in the first half of 2026, costing roughly £689 each, according to press reports of UK Finance's figures.
+
+Complaints about missing orders, refused refunds or copycat accounts may already be public. They are scattered across platforms, buried in reposts, and mixed with posts about other businesses with the same name. Few buyers have time to sort that out before paying a deposit.
 
 BeforeYouPay is for that moment. It is not a blacklist, a credit score or a fraud verdict.
 
@@ -35,6 +45,10 @@ Both screenshots show a real report from SN13 data:
 | Report | Details of one post |
 | --- | --- |
 | ![Report about Jumia](docs/screenshots/report.png) | ![Details of one post](docs/screenshots/finding.png) |
+
+### Compared with searching yourself
+
+A quick search on X is faster for one look. BeforeYouPay does the sorting that follows: two platforms in one report, copies grouped, posts about other businesses separated, good experiences searched for as well, and a result you can share and re-check. It is worse than you at reading tone. [Full comparison](docs/PITCH.md#why-not-just-search-x-yourself).
 
 ## Videos
 
@@ -60,7 +74,40 @@ Each search sends up to 11 queries to the documented `OnDemandData` endpoint. SN
 
 A search is an API request, **not a blockchain transaction**, so there is no transaction hash to show.
 
+### Where to find each Track 3 criterion
+
+| Criterion | What to look at |
+| --- | --- |
+| Product relevance and utility | [The problem](#the-problem), [who it is for](docs/PITCH.md#who-it-is-for) |
+| Effective use of subnets | SN13 calls in [`client.ts`](src/lib/sn13/client.ts), balanced queries in [`planner.ts`](src/lib/pipeline/planner.ts), [integration notes](docs/SN13_INTEGRATION.md) |
+| Creativity and innovation | Evidence with reasons instead of a score: [`match.ts`](src/lib/pipeline/match.ts), [`report.ts`](src/lib/pipeline/report.ts) |
+| Technical execution and reliability | [Tests](#tests), [what the app guarantees](#what-the-app-guarantees), [live request figures](https://beforeyoupay-miya.onrender.com/about) |
+| Product design and user experience | [Live app](https://beforeyoupay-miya.onrender.com), [judge guide](docs/JUDGE_GUIDE.md) |
+| Competitive advantage | [Comparison](docs/PITCH.md#why-not-just-search-x-yourself) |
+| Growth and commercialisation | [Pitch](docs/PITCH.md) |
+| Bonus for several subnets | Not claimed. The app uses one subnet |
+
 Official references: [subnet 13](https://bittensor.ai/subnets/13), [documentation](https://datauniverse.macrocosmos.ai/docs/subnet), [API](https://datauniverse.macrocosmos.ai/docs/api/getting-started/), [incentive mechanism](https://datauniverse.macrocosmos.ai/docs/subnet/incentive-mechanism), [source code](https://github.com/macrocosm-os/data-universe).
+
+## What is real and what is not
+
+| Real | Not real, or not built |
+| --- | --- |
+| Every post on the live app, from SN13 | The posts in automated tests are invented. The app labels any report made from them as test data |
+| Query times, request IDs and response hashes | They are our server's records, not proof signed by the subnet |
+| Figures on the Technology page, from the request log | Customers, partners and revenue. There are none yet |
+| The sample report and both videos | A blockchain transaction. None is made or claimed |
+
+## What the app guarantees
+
+| Guarantee | How | Where |
+| --- | --- | --- |
+| An uncertain match never adds to the problem or praise counts | Such posts are skipped when counting | [`report.ts`](src/lib/pipeline/report.ts) |
+| SN13 is never swapped for another source | If every query fails, the search fails and says why | [`search-service.ts`](src/lib/search-service.ts) |
+| No seller gets a score | The report has no such field | [`report.ts`](src/lib/pipeline/report.ts) |
+| A changed report no longer matches its hash | SHA-256 over the exact stored text | [`manifest.ts`](src/lib/pipeline/manifest.ts) |
+| A private report stays private | Ownership is checked in the database query | [`reports.ts`](src/lib/reports.ts) |
+| Links do not name the person who posted | Links are rewritten before they are saved | [`schema.ts`](src/lib/sn13/schema.ts) |
 
 ## Run it locally
 
@@ -90,13 +137,13 @@ The required variables are `DATABASE_URL`, `SESSION_SECRET` and, for search, `MA
 
 ## Tests
 
-Run on 1 January 2027:
+Run on 2 January 2027:
 
 | Check | Result |
 | --- | --- |
 | Lint, types, production build | Pass |
-| Unit tests and labelled examples | 98 of 98 |
-| Integration, with real PostgreSQL and an SN13 stub | 10 of 10 |
+| Unit tests and labelled examples | 99 of 99 |
+| Integration, with real PostgreSQL and an SN13 stub | 11 of 11 |
 | End to end, desktop and phone, with accessibility checks | 22 of 22 |
 | `npm audit` | 0 known vulnerabilities |
 | Live SN13 searches on the deployed app | Working. See the evaluation |
@@ -115,7 +162,7 @@ So the app is careful about which posts it counts, and weak at judging their ton
 ## Security, privacy and auditing
 
 - The API key stays on the server. Posts are shown as plain text. Reports are private until shared.
-- Usernames of people who post are not stored, and searches are deleted after 30 days.
+- Usernames of people who post are not stored, not even in links, and searches are deleted after 30 days.
 - Each report lists every query, with its time, result count and response hash. A SHA-256 hash covers the whole report. It shows that the report is unchanged, not that a post is true.
 
 More in [Security](docs/SECURITY.md) and [Data retention](docs/DATA_RETENTION.md).
@@ -125,12 +172,17 @@ More in [Security](docs/SECURITY.md) and [Data retention](docs/DATA_RETENTION.md
 - A post is not proof, and finding nothing does not mean a seller is safe.
 - Only X and Reddit are covered. Instagram, Facebook and WhatsApp are not.
 - Fixed word rules sort the posts. They miss many complaints and most praise, and work only in English.
+- **SN13 is slow or silent often.** By 2 January 2027, 53% of 192 requests had succeeded, tests included. The [Technology page](https://beforeyoupay-miya.onrender.com/about) has the current rate. A search still gives a report if any query succeeds, and lists the ones that failed.
 - SN13 often gives no answer for rarely mentioned sellers. The app says so, and does not treat it as good news.
 - A server restart interrupts a running search.
 
 [Methodology](docs/METHODOLOGY.md) explains every rule.
 
 **Next:** replace the word rules with something better at reading tone, add more languages, and let a business reply to a report.
+
+## How it was made
+
+All the code was written for this hackathon, starting on 1 January 2027. There is no earlier version. It was written with an AI coding assistant, Claude Code, working from the author's brief and decisions. The app itself uses no language model. The same assistant labelled the posts in the accuracy test, which is a weakness of that test.
 
 ## More
 

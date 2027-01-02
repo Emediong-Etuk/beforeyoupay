@@ -19,7 +19,7 @@ export default function Privacy() {
       <p>We use no advertising or tracking. Seller names and details you enter are sent to the Macrocosmos API for Bittensor subnet 13, which needs them to run the search. We send nothing else about you.</p>
 
       <h2>What we keep about people who post</h2>
-      <p>We store a short excerpt, the date, the link and the engagement counts of each public post we show. We don&apos;t store usernames, display names, profile pictures or biographies. A keyed hash of the username lets us count separate accounts. The link to a post on X can still contain a username, because that is how X builds its links. Phone numbers, long account numbers, email addresses and other people&apos;s usernames are removed from excerpts.</p>
+      <p>We store a short excerpt, the date, the link and the engagement counts of each public post we show. We don&apos;t store usernames, display names, profile pictures or biographies. A keyed hash of the username lets us count separate accounts. Links are rewritten so that they open the post without naming its author. Phone numbers, long account numbers, email addresses and other people&apos;s usernames are removed from excerpts.</p>
 
       <h2>Delete your data</h2>
       <p>This removes every search, report, watchlist entry and piece of feedback linked to this browser, straight away.</p>

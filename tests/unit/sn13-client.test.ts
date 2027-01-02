@@ -76,8 +76,17 @@ describe("SN13 client", () => {
 
 describe("record parsing", () => {
   it("only accepts links to the record's own platform", () => {
-    expect(safeSourceUrl("x", "javascript:alert(1)", "https://evil.com/x.com", "https://x.com/a/status/1?s=20")).toBe("https://x.com/a/status/1");
+    expect(safeSourceUrl("x", "javascript:alert(1)", "https://evil.com/x.com", "https://x.com/a/status/1?s=20")).toBe("https://x.com/i/status/1");
     expect(safeSourceUrl("reddit", "https://reddit.com.evil.io/r/a", "http://reddit.com/r/a")).toBeNull();
+  });
+  it("keeps usernames out of links and communities", () => {
+    expect(safeSourceUrl("x", "https://twitter.com/jane/status/12/photo/1")).toBe("https://x.com/i/status/12");
+    expect(safeSourceUrl("x", "https://x.com/jane")).toBeNull();
+    expect(safeSourceUrl("reddit", "https://www.reddit.com/r/u_jane/comments/ab1/title/")).toBe("https://www.reddit.com/comments/ab1");
+    expect(safeSourceUrl("reddit", "https://www.reddit.com/user/jane/comments/ab1/title/")).toBe("https://www.reddit.com/comments/ab1");
+    expect(safeSourceUrl("reddit", "https://www.reddit.com/r/lagos/comments/ab1/title/")).toBe("https://www.reddit.com/r/lagos/comments/ab1/title/");
+    expect(toSourceRecord("reddit", { id: "ab1", title: "hi", communityName: "r/u_jane" })!.community).toBeNull();
+    expect(toSourceRecord("reddit", { id: "ab1", title: "hi", communityName: "r/uganda" })!.community).toBe("r/uganda");
   });
   it("reads the flat miner format and leaves missing data out", () => {
     const r = toSourceRecord("x", { username: "@Shop", text: "hi", url: "https://x.com/shop/status/77", timestamp: "2026-01-01T00:00:00Z", like_count: 3 });

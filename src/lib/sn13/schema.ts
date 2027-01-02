@@ -48,6 +48,19 @@ const HOSTS: Record<Platform, RegExp> = {
   reddit: /^((www|old|new|np)\.)?reddit\.com$/,
 };
 
+/** The same post without its author's username, which X puts in every link and Reddit in links to profile posts. */
+function withoutUsername(platform: Platform, url: URL): string | null {
+  if (platform === "x") {
+    const id = url.pathname.match(/\/status\/(\d+)/)?.[1];
+    return id ? `https://x.com/i/status/${id}` : null;
+  }
+  if (/^\/(user|u|r\/u_[^/]+)\//i.test(url.pathname)) {
+    const id = url.pathname.match(/\/comments\/(\w+)/)?.[1];
+    return id ? `https://www.reddit.com/comments/${id}` : null;
+  }
+  return `https://${url.hostname}${url.pathname}`;
+}
+
 /** Only links to the platform the record claims to be from are ever shown. */
 export function safeSourceUrl(platform: Platform, ...candidates: (string | null | undefined)[]): string | null {
   for (const candidate of candidates) {
@@ -55,7 +68,7 @@ export function safeSourceUrl(platform: Platform, ...candidates: (string | null 
     try {
       const url = new URL(candidate);
       if (url.protocol === "https:" && !url.username && !url.port && HOSTS[platform].test(url.hostname)) {
-        return `https://${url.hostname}${url.pathname}`;
+        return withoutUsername(platform, url);
       }
     } catch {
       // Not a URL: try the next candidate.
@@ -138,7 +151,7 @@ export function toSourceRecord(platform: Platform, raw: unknown): SourceRecord |
     externalId,
     title,
     text,
-    community: clean(r.communityName) || null,
+    community: clean(r.communityName).replace(/^(r\/)?u[_/].*$/i, "") || null,
     isRepost: false,
     engagement: { score: count(r.score), comments: count(r.num_comments) },
   };

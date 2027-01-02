@@ -19,6 +19,8 @@ Open https://beforeyoupay-miya.onrender.com. The free server sleeps when idle, s
 
 **Is SN13 essential?** It is the only source of posts. Without it there are no results, and the app says so.
 
+**How will this reach people and earn money?** See the [pitch](PITCH.md). It separates what exists from what is planned.
+
 **Can I check that?** Each query in a report has its time, result count and a hash of the SN13 response. The Technology page shows totals from the request log. These come from our server, so they are records, not cryptographic proof.
 
 **Where is the transaction?** There is none. Querying SN13 is an API request. Showing a transaction hash would be false.

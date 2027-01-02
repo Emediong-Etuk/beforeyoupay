@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import type { Server } from "node:http";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sha256 } from "@/lib/crypto";
@@ -36,6 +37,25 @@ async function search(userId: string, s = seller({ handle: "zulakart", domain: "
 }
 
 describe("search pipeline against Postgres and the HTTP adapter", () => {
+  it("removes usernames from the links of reports made before migration 002, and keeps their hashes valid", async () => {
+    const user = await newUser();
+    const { reportId } = await search(user);
+    const before = (await getReport(reportId, user))!;
+    const old = before.payloadText.replaceAll("https://x.com/i/status/", "https://x.com/jane/status/");
+    expect(old).not.toBe(before.payloadText);
+    await db().query("update reports set payload = $2, payload_sha256 = $3 where id = $1", [reportId, old, sha256(old)]);
+    await db().query("update source_records set url = replace(url, '/i/status/', '/jane/status/')");
+    await db().query("update provider_cache set response = replace(response::text, '/i/status/', '/jane/status/')::jsonb");
+
+    await db().query(`begin; ${await readFile("migrations/002_remove_usernames_from_links.sql", "utf8")}; drop function pg_temp.without_usernames(text); commit`);
+    const after = (await getReport(reportId, user))!;
+    expect(after.payloadText).toBe(before.payloadText);
+    expect(after.sha256).toBe(before.sha256);
+    expect(after.manifest).toEqual(before.manifest);
+    const left = await db().query("select (select count(*) from source_records where url like '%jane%') + (select count(*) from provider_cache where response::text like '%jane%') as n");
+    expect(Number(left.rows[0].n)).toBe(0);
+  });
+
   it("stores a complete, balanced, traceable report", async () => {
     const user = await newUser();
     const { searchId, reportId } = await search(user);
@@ -50,6 +70,7 @@ describe("search pipeline against Postgres and the HTTP adapter", () => {
     expect(findings.find((f) => f.recordId === "x:1005")).toMatchObject({ match: { status: "possible", needsReview: true } });
     expect(findings.find((f) => f.recordId === "x:1006")).toMatchObject({ fromSeller: true, signal: "neutral" });
     expect(JSON.stringify(findings)).not.toContain("08031234567");
+    expect(JSON.stringify(findings)).not.toMatch(/(x|twitter)\.com\/(?!i\/)/);
 
     expect(sha256(report.payloadText)).toBe(report.sha256);
     expect(report.manifest.payload.sha256).toBe(report.sha256);

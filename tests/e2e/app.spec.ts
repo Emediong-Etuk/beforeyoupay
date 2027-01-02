@@ -62,7 +62,7 @@ test("finding details explain the match, link to the source and take feedback", 
   const card = page.getByRole("article").filter({ hasText: "still hasn't arrived" }).last();
   await expect(card.getByText("Confirmed match")).toBeVisible();
   const link = card.getByRole("link", { name: "Open on X" });
-  await expect(link).toHaveAttribute("href", "https://x.com/user1001/status/1001");
+  await expect(link).toHaveAttribute("href", "https://x.com/i/status/1001");
   await expect(link).toHaveAttribute("rel", /noopener/);
   await card.getByRole("button", { name: "Details" }).click();
   const dialog = page.getByRole("dialog");

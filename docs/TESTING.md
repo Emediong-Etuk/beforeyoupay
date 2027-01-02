@@ -1,14 +1,14 @@
 # Testing
 
-Results on 1 January 2027, in the development container. CI runs the same checks on every push.
+Results on 2 January 2027, in the development container. CI runs the same checks on every push.
 
 | Check | Command | Result |
 | --- | --- | --- |
 | Lint | `npm run lint` | Pass |
 | Types | `npm run typecheck` | Pass |
-| Unit | `npm test` | 97 of 97 |
+| Unit | `npm test` | 98 of 98 |
 | Labelled examples | `npm run eval` | 1 of 1, covering 51 examples |
-| Integration | `npm run test:integration` | 10 of 10 |
+| Integration | `npm run test:integration` | 11 of 11 |
 | End to end | `npm run build && npm run test:e2e` | 22 of 22 |
 | Known vulnerabilities | `npm audit` | 0 |
 | Docker image | `docker build .` | Builds, starts and passes its health check |
@@ -24,7 +24,7 @@ Integration and end-to-end tests use a real database and a local stub in place o
 ## Covered
 
 - **Unit:** query planner, input checks, matching, topics, copies, summaries, hashing, log redaction, SN13 errors, retries and timeouts, HTTP/2.
-- **Integration:** saving and reading reports, cache, partial and total SN13 failure, privacy, expiry, interrupted searches, watchlist alerts without repeats.
+- **Integration:** saving and reading reports, cache, partial and total SN13 failure, privacy, removing usernames from older reports, expiry, interrupted searches, watchlist alerts without repeats.
 - **End to end:** guest search, real progress stages, finding details, filters, ambiguous and empty results, outages, hash check, watchlist, access control, cross-site requests, security headers, deletion, judge tour, phone layout, WCAG A and AA checks with axe. Every test fails on a browser console error.
 
 ## Not covered
