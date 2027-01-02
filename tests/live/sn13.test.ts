@@ -21,7 +21,7 @@ test.runIf(apiKey)("X: a well-known shop returns posts that parse", async () => 
   expect(result.records.length).toBeGreaterThan(0);
   expect(result.rejected).toBe(0);
   for (const r of result.records) {
-    expect(r.url).toMatch(/^https:\/\/(x|twitter)\.com\//);
+    expect(r.url).toMatch(/^https:\/\/x\.com\/i\/status\/\d+$/);
     expect(Number.isNaN(Date.parse(r.publishedAt ?? ""))).toBe(false);
   }
 });

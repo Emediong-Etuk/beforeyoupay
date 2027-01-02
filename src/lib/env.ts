@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 
 export const OFFICIAL_SN13_ORIGIN = "https://constellation.api.cloud.macrocosmos.ai";
+export const OFFICIAL_CHUTES_ORIGIN = "https://llm.chutes.ai";
 
 const int = (fallback: number, min: number, max: number) =>
   z.preprocess((v) => (v === "" || v === undefined ? fallback : v), z.coerce.number().int().min(min).max(max));
@@ -14,6 +15,11 @@ const schema = z.object({
   MACROCOSMOS_API_KEY: text,
   // Tests point this at a local stub. Reports generated that way are labelled as test data.
   SN13_BASE_URL: z.preprocess((v) => v || OFFICIAL_SN13_ORIGIN, z.url()),
+  CHUTES_API_KEY: text,
+  CHUTES_BASE_URL: z.preprocess((v) => v || OFFICIAL_CHUTES_ORIGIN, z.url()),
+  CHUTES_MODELS: z.preprocess((v) => v || "qwen4-35b-a3b,gemma-4-31b-it", z.string()),
+  CHUTES_TIMEOUT_MS: int(25_000, 500, 60_000),
+  CHUTES_DAILY_REQUEST_BUDGET: int(600, 0, 100_000),
   APP_ORIGIN: text,
   CLIENT_IP_HEADER: text,
   SN13_MAX_QUERIES: int(11, 2, 16),

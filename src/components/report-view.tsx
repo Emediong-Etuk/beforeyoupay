@@ -18,6 +18,13 @@ function unevenFailures(queries: ReportPayload["queries"]): string {
     : " More of the searches for good experiences failed than of those for problems, so good experiences may be undercounted.";
 }
 
+function toneNote(tone: ReportPayload["tone"]): string {
+  if (!tone) return "Fixed word rules sort them and miss many complaints, so read the neutral posts too.";
+  if (tone.postsRead === 0) return "The AI model that reads tone did not answer, so fixed word rules sorted them. Those miss many complaints, so read the neutral posts too.";
+  const rest = tone.postsSent - tone.postsRead;
+  return `An AI model on Bittensor subnet 64 sorted them${rest > 0 ? `, except ${rest} that it gave no usable answer for. Word rules sorted those` : ""}. It can be wrong, so read the posts themselves.`;
+}
+
 export function ReportView({ report, sha256, shared, isOwner, saved }: { report: ReportPayload; sha256: string; shared: boolean; isOwner: boolean; saved: boolean }) {
   const { seller, summary, processing, queries } = report;
   const identifiers = [
@@ -51,7 +58,7 @@ export function ReportView({ report, sha256, shared, isOwner, saved }: { report:
         {isOwner && <ReportActions reportId={report.reportId} shared={shared} saved={saved} />}
       </header>
 
-      {report.provider.testData && <p className="mt-6 rounded-lg bg-mixed-wash px-4 py-3 font-medium text-mixed">Test data. These posts are invented and did not come from SN13.</p>}
+      {(report.provider.testData || report.tone?.provider.testData) && <p className="mt-6 rounded-lg bg-mixed-wash px-4 py-3 font-medium text-mixed">Test data. These posts are invented and did not come from SN13.</p>}
       {report.partial && (
         <p className="mt-6 rounded-lg bg-mixed-wash px-4 py-3 text-mixed">
           <strong>This report is incomplete.</strong> {processing.queriesFailed} of {queries.length} queries to SN13 failed
@@ -79,7 +86,7 @@ export function ReportView({ report, sha256, shared, isOwner, saved }: { report:
                 ))}
               </dl>}
               <p className="mt-6 text-base text-soft">
-                These are counts of posts, not of people or proven events. Fixed word rules sort them and miss many complaints, so read the neutral posts too.
+                These are counts of posts, not of people or proven events. {toneNote(report.tone)}
               </p>
               <p className="mt-3 text-base text-soft">
                 {plural(summary.findings, "post")} from {plural(summary.distinctAuthors, "known account")}
@@ -121,6 +128,12 @@ export function ReportView({ report, sha256, shared, isOwner, saved }: { report:
           {plural(queries.length, "query", "queries")} to Bittensor subnet 13 returned {plural(processing.recordsReturned, "row")}. After merging, that was {plural(processing.uniqueRecords, "post")}. Left out because they did not mention the seller: {processing.unrelatedExcluded}.
           {cached > 0 && ` ${cached === queries.length ? "All" : cached} of the answers came from our short-term cache of earlier SN13 responses.`}
         </p>
+        {report.tone && (
+          <p className="mt-3 max-w-[70ch] text-soft" data-testid="tone">
+            To read tone, {plural(report.tone.postsSent, "shortened post")} went to {report.tone.requests.find((r) => r.model)?.model ?? "an AI model"} on Chutes, Bittensor subnet 64, in {plural(report.tone.requests.length, "request")}
+            {report.tone.requests.some((r) => r.status === "error") && `, of which ${report.tone.requests.filter((r) => r.status === "error").length} failed`}. {plural(report.tone.postsRead, "answer")} {report.tone.postsRead === 1 ? "was" : "were"} accepted. An answer that calls a post good or bad is accepted only if it quotes words that are in the post.
+          </p>
+        )}
         <details className="mt-5">
           <summary className="w-fit font-semibold text-accent">Show every query</summary>
           <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Queries sent to SN13">

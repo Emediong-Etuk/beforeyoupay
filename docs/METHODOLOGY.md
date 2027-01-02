@@ -22,6 +22,13 @@ A similar name never counts as the same seller. Possible and uncertain posts are
 
 ## What does the post say?
 
+When a Chutes key is set, an open AI model on Bittensor subnet 64 reads each post except the seller's own. It answers *problem*, *positive*, *mixed* or *neutral*, with topics and a quote. Prompt and checks: [`tone.ts`](../src/lib/chutes/tone.ts), version `tone-1.0.0`.
+
+- **The model proposes and our code decides.** Any answer except *neutral* is accepted only if its quote really is in the post.
+- It never decides whether a post is about the seller. That stays with the rules above, so a wrong label on an uncertain match is not counted.
+- It writes nothing that readers see. The sentences come from our code and the quotes from the posts.
+- A post without an accepted answer is sorted by the word patterns below. The report says how many were, and each post's details say what read it.
+
 Word patterns assign delivery, refund or payment, product quality, suspicious account, good purchase, or other. The words that triggered a topic are shown. In a long post they must be near the seller's name. Negations ("not a scam"), conditions ("if it never arrives"), questions, adverts and the seller's own posts do not count as experiences.
 
 A bare allegation such as "scam!" is shown as an unverified allegation under "Other or unclear". The app never repeats it as its own claim.

@@ -9,6 +9,7 @@ export type Manifest = {
   reportId: string;
   provider: ReportPayload["provider"];
   queries: { seq: number; source: string; keywords: string[]; requestedAt: string; completedAt: string; status: string; cacheHit: boolean; providerRequestId: string | null; responseSha256: string | null }[];
+  tone: { provider: string; version: string; requests: { seq: number; model: string | null; status: string; providerRequestId: string | null; responseSha256: string | null }[] } | null;
   sourceRecordIds: string[];
   generatedAt: string;
   logicVersion: string;
@@ -31,6 +32,12 @@ export function sealReport(payload: ReportPayload): { text: string; sha256: stri
         seq: q.seq, source: q.source, keywords: q.keywords, requestedAt: q.requestedAt, completedAt: q.completedAt,
         status: q.status, cacheHit: q.cacheHit, providerRequestId: q.providerRequestId, responseSha256: q.responseSha256,
       })),
+      tone: payload.tone
+        ? {
+            provider: payload.tone.provider.name, version: payload.tone.version,
+            requests: payload.tone.requests.map((r) => ({ seq: r.seq, model: r.model, status: r.status, providerRequestId: r.providerRequestId, responseSha256: r.responseSha256 })),
+          }
+        : null,
       sourceRecordIds: payload.findings.map((f) => f.recordId),
       generatedAt: payload.generatedAt,
       logicVersion: payload.logicVersion,

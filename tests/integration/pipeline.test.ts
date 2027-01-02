@@ -8,7 +8,7 @@ import { consume } from "@/lib/rate-limit";
 import { addMatchFeedback, deleteReport, getMetrics, getReport, setShared } from "@/lib/reports";
 import { createSearch, getSearch, purgeExpired, runSearch, upsertSeller } from "@/lib/search-service";
 import { addToWatchlist, listWatchlist, removeFromWatchlist, runMonitor, setMonitoring } from "@/lib/watchlist";
-import { calls, later, startStub } from "../fixtures/stub-server.ts";
+import { calls, later, startStub, toneCalls, toneMode } from "../fixtures/stub-server.ts";
 import { xRow } from "../fixtures/sn13.ts";
 import { seller } from "../helpers";
 import { migrate } from "../../scripts/migrate.mjs";
@@ -18,14 +18,15 @@ beforeAll(async () => {
   await migrate(process.env.DATABASE_URL);
   const stub = await startStub();
   server = stub.server;
-  Object.assign(process.env, { SN13_BASE_URL: stub.url, MACROCOSMOS_API_KEY: "stub-key", SN13_TIMEOUT_MS: "5000" });
+  Object.assign(process.env, { SN13_BASE_URL: stub.url, MACROCOSMOS_API_KEY: "stub-key", SN13_TIMEOUT_MS: "5000", CHUTES_BASE_URL: stub.url });
 });
 afterAll(async () => { server.close(); await db().end(); });
 beforeEach(async () => {
-  for (const key of ["SN13_DAILY_REQUEST_BUDGET", "MACROCOSMOS_API_KEY"]) delete process.env[key];
+  for (const key of ["SN13_DAILY_REQUEST_BUDGET", "MACROCOSMOS_API_KEY", "CHUTES_API_KEY", "CHUTES_DAILY_REQUEST_BUDGET"]) delete process.env[key];
   process.env.MACROCOSMOS_API_KEY = "stub-key";
   resetEnvForTests();
-  calls.length = later.length = 0;
+  calls.length = later.length = toneCalls.length = 0;
+  toneMode.now = "ok";
   await db().query("truncate users, source_records, provider_cache, rate_limits cascade");
 });
 
@@ -150,6 +151,61 @@ describe("search pipeline against Postgres and the HTTP adapter", () => {
     const id = await createSearch(user, await upsertSeller(user, seller()), 30);
     await db().query("update searches set updated_at = now() - interval '1 hour' where id = $1", [id]);
     expect(await getSearch(user, id)).toMatchObject({ status: "failed", errorCode: "interrupted" });
+  });
+});
+
+describe("tone reading on Chutes", () => {
+  const withKey = () => { process.env.CHUTES_API_KEY = "stub-chutes-key"; resetEnvForTests(); };
+  const slang = "reddit:t3_aa3"; // Pidgin, which the word rules miss
+
+  it("is off without a key, and the report says which method was used", async () => {
+    const user = await newUser();
+    const report = (await getReport((await search(user)).reportId, user))!;
+    expect(report.payload.tone).toBeNull();
+    expect(report.payload.findings.every((f) => f.readBy === "rules")).toBe(true);
+    expect(report.payload.findings.find((f) => f.recordId === slang)).toMatchObject({ signal: "neutral" });
+    expect(toneCalls).toHaveLength(0);
+  });
+
+  it("reads tone, records each request, and changes neither matches nor what is counted", async () => {
+    const user = await newUser();
+    const before = (await getReport((await search(user)).reportId, user))!.payload;
+    withKey();
+    const { searchId, reportId } = await search(user);
+    const report = (await getReport(reportId, user))!;
+    const { findings, tone, summary } = report.payload;
+    expect(findings.find((f) => f.recordId === slang)).toMatchObject({ signal: "problem", readBy: "chutes", categories: [{ category: "refund_payment", evidence: "chop my money" }] });
+    expect(tone).toMatchObject({ provider: { id: "SN64", testData: true }, requests: [{ status: "success", model: "Qwen/Qwen4-35B-A3B" }] });
+    expect(report.manifest.tone).toMatchObject({ requests: [{ seq: 1, responseSha256: expect.stringMatching(/^[a-f\d]{64}$/) }] });
+    const matches = (p: typeof before) => Object.fromEntries(p.findings.map((f) => [f.recordId, f.match]));
+    expect(matches(report.payload)).toEqual(matches(before));
+    // The warning about a look-alike account is read as a problem, but it may be about someone else, so it is not counted.
+    expect(findings.find((f) => f.recordId === "x:1005")).toMatchObject({ signal: "problem", readBy: "chutes", match: { needsReview: true } });
+    expect(summary.bySignal.problem).toBe(findings.filter((f) => f.signal === "problem" && !f.match.needsReview).length);
+    expect((await db().query("select status, accepted from tone_requests where search_id = $1", [searchId])).rows).toEqual([{ status: "success", accepted: tone!.postsRead }]);
+    expect(await getMetrics()).toMatchObject({ toneConfigured: true, toneRequests: 1, toneSuccessRate: 1, tonePostsRead: tone!.postsRead });
+  });
+
+  it("sends no phone numbers, no other usernames, and none of the seller's own posts", async () => {
+    withKey();
+    await search(await newUser());
+    const sent = toneCalls.flatMap((c) => c.texts).join("\n");
+    expect(sent).toContain("still hasn't arrived");
+    for (const secret of ["08031234567", "@user1001", "New stock is in"]) expect(sent).not.toContain(secret);
+  });
+
+  it("falls back to the word rules, and says so, when Chutes fails, invents quotes or is over budget", async () => {
+    const user = await newUser();
+    for (const [mode, budget, errorCode] of [["down", "600", "unavailable"], ["ok", "0", "budget_exhausted"], ["invent", "600", null]] as const) {
+      await db().query("truncate rate_limits");
+      process.env.CHUTES_DAILY_REQUEST_BUDGET = budget;
+      toneMode.now = mode;
+      withKey();
+      const { payload } = (await getReport((await search(user)).reportId, user))!;
+      expect(payload.tone!.requests).toMatchObject([{ status: errorCode ? "error" : "success", errorCode }]);
+      expect(payload.findings.find((f) => f.recordId === "x:1001")).toMatchObject({ signal: "problem", readBy: "rules" });
+      expect(payload.findings.find((f) => f.recordId === slang)).toMatchObject({ signal: "neutral", readBy: "rules" });
+    }
   });
 });
 

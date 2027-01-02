@@ -131,7 +131,8 @@ function FindingDetail({ reportId, finding: f, queries, sellerName, onClose }: {
     ["Published", formatDateTime(f.publishedAt)],
     ["Engagement", engagementText(f.engagement) || "Not provided"],
     ["Topics", f.categories.map((c) => CATEGORY[c.category]).join(", ")],
-    ["Words behind the topic", evidence.length ? evidence.map((c) => `“${c.evidence}”`).join(", ") : "None. No rule matched."],
+    ["Words behind the topic", evidence.length ? evidence.map((c) => `“${c.evidence}”`).join(", ") : f.readBy === "chutes" ? "None. The model found no purchase experience." : "None. No rule matched."],
+    ["Tone read by", f.readBy === "chutes" ? "An AI model on Bittensor subnet 64 (Chutes)" : "Fixed word rules"],
     ["Found by searching", f.querySeqs.map((seq) => queries.find((q) => q.seq === seq)?.keywords.map((k) => `“${k}”`).join(" + ")).filter(Boolean).join("; ")],
   ];
   return (

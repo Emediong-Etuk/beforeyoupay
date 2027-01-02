@@ -21,6 +21,7 @@ services:
       DATABASE_URL: postgres://byp:byp@db:5432/byp
       SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET to 32 or more random characters}
       MACROCOSMOS_API_KEY: ${MACROCOSMOS_API_KEY:-}
+      CHUTES_API_KEY: ${CHUTES_API_KEY:-}
       MONITOR_TOKEN: ${MONITOR_TOKEN:-}
       APP_ORIGIN: http://localhost:3000
       ALLOW_INSECURE_COOKIE: "1" # plain HTTP on localhost only

@@ -14,7 +14,7 @@ Report a vulnerability through the repository's **Security** tab, or open an iss
 | Session theft | Random 256-bit token in an `HttpOnly`, `Secure` cookie. Only an HMAC of it is stored |
 | Server-side request forgery | The website a user enters is compared with text and never fetched |
 | Runaway cost | 6 searches an hour per browser, 24 per network, 600 SN13 queries a day, a size limit on requests and responses |
-| Prompt injection | No language model reads posts |
+| Prompt injection | A post can try to instruct the model that reads tone. The model has no tools, and its answer is limited to fixed labels plus a quote that our server must find in that post. The worst case is a wrong label, on that post or on others in the same request. Matching, counting and all wording are done by our code |
 | Vulnerable packages | Lockfile, `npm audit` in CI, Dependabot |
 
 Security headers also include HSTS, `X-Frame-Options: DENY`, `nosniff`, a referrer policy and a permissions policy.

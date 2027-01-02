@@ -18,7 +18,27 @@ const X = [
 const REDDIT = [
   redditRow("aa1", "Zulakart review", "Ordered twice. Fast delivery both times, no complaints from me.", { days: 60 }),
   redditRow("aa2", "Ordering from zulakart.com", "The jacket I got was nothing like the picture.", { days: 95 }),
+  redditRow("aa3", "Zulakart don chop my money o", "Three weeks, no shoe, no reply.", { days: 50 }),
 ];
+
+/** Stands in for a model: the words that decide each invented post's label. */
+const TONE: [RegExp, string, string[]][] = [
+  [/still hasn't arrived/, "problem", ["delivery"]], [/has not refunded me/, "problem", ["refund_payment"]], [/never delivered/, "problem", ["delivery"]],
+  [/looks like a fake account/, "problem", ["impersonation"]], [/chop my money/, "problem", ["refund_payment"]], [/nothing like the picture/, "problem", ["product_quality"]],
+  [/highly recommend/, "positive", []], [/Fast delivery both times/, "positive", []], [/in good condition/, "positive", []],
+];
+export const toneCalls: { model: string; seller: string; texts: string[] }[] = [];
+/** What the Chutes stub does next. "invent" quotes words that are not in the post. */
+export const toneMode: { now: "ok" | "down" | "invent" } = { now: "ok" };
+function tone(body: { model: string; messages: { content: string }[] }) {
+  const { seller, posts } = JSON.parse(body.messages[1]!.content) as { seller: string; posts: { n: number; text: string }[] };
+  toneCalls.push({ model: body.model, seller, texts: posts.map((p) => p.text) });
+  const labels = posts.map(({ n, text }) => {
+    const hit = TONE.find(([words]) => words.test(text));
+    return hit ? { n, label: hit[1], topics: hit[2], quote: toneMode.now === "invent" ? "words that nobody wrote" : hit[0].exec(text)![0] } : { n, label: "neutral" };
+  });
+  return { choices: [{ message: { content: JSON.stringify({ posts: labels }) } }] };
+}
 
 export const calls: Body[] = [];
 /** Extra X rows, added by tests that need a new post to appear later. */
@@ -32,6 +52,11 @@ export function startStub(port = 0): Promise<{ server: Server; url: string }> {
       response.writeHead(status, { "content-type": "application/json", "x-request-id": `stub-${calls.length}` });
       response.end(JSON.stringify(body));
     };
+    if (request.url?.startsWith("/v1/")) {
+      if (request.headers.authorization !== "Bearer stub-chutes-key") return send(401, { detail: "bad key" });
+      if (toneMode.now === "down" || text.includes('\\"seller\\":\\"Partialshop')) return send(503, { detail: "no instances" });
+      return send(200, request.method === "GET" ? { data: [{ id: "Maker/Other-1B" }, { id: "Qwen/Qwen4-35B-A3B" }] } : tone(JSON.parse(text)));
+    }
     if (request.method === "GET") return send(200, { stub: true });
     if (request.headers.authorization !== "Bearer stub-key") return send(401, { code: "unauthenticated", message: "bad key" });
     const body = JSON.parse(text) as Body;

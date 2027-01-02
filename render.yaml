@@ -21,6 +21,8 @@ services:
         generateValue: true
       - key: MACROCOSMOS_API_KEY
         sync: false
+      - key: CHUTES_API_KEY
+        sync: false
       - key: APP_ORIGIN
         sync: false
       - key: CLIENT_IP_HEADER

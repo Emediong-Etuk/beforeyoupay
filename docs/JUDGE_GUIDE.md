@@ -17,6 +17,8 @@ Open https://beforeyoupay-miya.onrender.com. The free server sleeps when idle, s
 
 ## Questions you may have
 
+**Which subnets does it use?** Subnet 13 finds the posts. Subnet 64 (Chutes) reads their tone once its key is set, and the Technology page shows whether it is connected. Each report says which method read it.
+
 **Is SN13 essential?** It is the only source of posts. Without it there are no results, and the app says so.
 
 **How will this reach people and earn money?** See the [pitch](PITCH.md). It separates what exists from what is planned.
@@ -27,4 +29,4 @@ Open https://beforeyoupay-miya.onrender.com. The free server sleeps when idle, s
 
 **What is decentralised?** Miners collect posts and validators check samples. The Macrocosmos API and this app are ordinary centralised services.
 
-**What is weakest?** Coverage of small sellers, languages other than English, and complaints that the word rules miss. The [evaluation](EVALUATION.md) has the numbers, good and bad.
+**What is weakest?** Coverage of small sellers, languages other than English, and reading tone, above all when only the word rules are used. The [evaluation](EVALUATION.md) has the numbers, good and bad.

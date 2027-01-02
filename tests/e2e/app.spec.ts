@@ -75,10 +75,21 @@ test("finding details explain the match, link to the source and take feedback", 
   await expect(dialog).toBeHidden();
 });
 
+test("a post read by the model shows its quote and what read it", async ({ page }) => {
+  await report(page);
+  await expect(page.getByText(/An AI model on Bittensor subnet 64 sorted them/)).toBeVisible();
+  await expect(page.getByTestId("tone")).toContainText("Qwen/Qwen4-35B-A3B on Chutes, Bittensor subnet 64, in 1 request");
+  const card = page.getByRole("article").filter({ hasText: "chop my money" }).last();
+  await expect(card.getByRole("heading", { name: "A post reports a problem with a refund or payment." })).toBeVisible();
+  await card.getByRole("button", { name: "Details" }).click();
+  await expect(page.getByRole("dialog")).toContainText("“chop my money”");
+  await expect(page.getByRole("dialog")).toContainText("An AI model on Bittensor subnet 64 (Chutes)");
+});
+
 test("filters narrow the list and can be cleared", async ({ page }) => {
   await report(page);
   await page.getByLabel("Source").selectOption("reddit");
-  await expect(page.getByText(/^Showing 2 of/)).toBeVisible();
+  await expect(page.getByText(/^Showing 3 of/)).toBeVisible();
   await page.getByLabel("What it says").selectOption("positive");
   await expect(page.getByText(/^Showing 1 of/)).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
@@ -104,6 +115,8 @@ test("partial and total SN13 failures are shown as failures", async ({ page }) =
   await search(page, "Partialshop");
   await page.waitForURL(/\/reports\//);
   await expect(page.getByText("This report is incomplete.")).toBeVisible();
+  // Chutes is down for this name too, and the report must say who read the posts.
+  await expect(page.getByText(/The AI model that reads tone did not answer, so fixed word rules sorted them/)).toBeVisible();
   await search(page, "Downshop");
   await expect(page.getByRole("heading", { name: "SN13 is not responding" })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("This says nothing about Downshop")).toBeVisible();

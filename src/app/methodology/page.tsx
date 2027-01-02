@@ -7,10 +7,11 @@ export const metadata: Metadata = { title: "How it works" };
 
 export default function Methodology() {
   const e = env();
+  const ai = Boolean(e.CHUTES_API_KEY);
   return (
     <article className="prose-page">
       <h1>How a report is made</h1>
-      <p>Every step follows fixed rules that you can read in the source code. No AI model judges posts or sellers. Each report records the version of the rules it used, currently {LOGIC_VERSION}.</p>
+      <p>Fixed rules, which you can read in the source code, decide what to search for, which posts are about the seller and what is counted. {ai ? "An AI model does one job: reading whether a post describes a good or a bad experience." : "No AI model is connected on this site at the moment."} Nothing judges the seller. Each report records the version of the rules it used, currently {LOGIC_VERSION}.</p>
 
       <h2>Finding posts</h2>
       <p>We send up to {e.SN13_MAX_QUERIES} queries to subnet 13 of the Bittensor network, which collects public posts from X and Reddit. Most ask for up to {e.SN13_RECORDS_PER_QUERY} posts, and two ask for up to {e.SN13_WIDE_RECORDS}. Some look for any mention of the name, username or website. Others pair the name with a word such as “refund” or “recommend”.</p>
@@ -23,7 +24,11 @@ export default function Methodology() {
       <p>Posts that don&apos;t contain the name, username or website are left out, and the report says how many. A similar name is never treated as the same seller. If a post mentions a look-alike account, or the name seems to be part of a longer one, the match is lowered and marked for you to check.</p>
 
       <h2>Sorting posts by topic</h2>
-      <p>Word patterns decide whether a post describes a problem with delivery, a refund or payment, product quality, or a suspicious account, or describes a good purchase. The details of each post show the words that triggered the topic.</p>
+      {ai && <>
+        <p>An open AI model, run by Chutes on Bittensor subnet 64, reads each post and says whether it reports a problem, a good experience, both or neither. The model only proposes. We accept “problem” or “good experience” only when it also quotes words that are really in the post, and the details of each post show that quote. The model never sees other people&apos;s usernames, never decides whether a post is about the seller, and never writes text that you read.</p>
+        <p>In our test on 71 real posts it found 6 of 7 complaints, and every post it called a complaint was one. It can still be wrong. If it does not answer, the word patterns below are used, and the report says so.</p>
+      </>}
+      <p>{ai ? "As a backup, word" : "Word"} patterns decide whether a post describes a problem with delivery, a refund or payment, product quality, or a suspicious account, or describes a good purchase. The details of each post show the words that triggered the topic.</p>
       <p>Adverts, questions, hypothetical statements and the seller&apos;s own posts stay neutral. So does anything unclear. The patterns are written for English. Posts in other languages appear, but mostly as “Other or unclear”. Sarcasm and slang are sometimes misread.</p>
 
       <h2>Grouping copies</h2>

@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type pg from "pg";
+import { readTone } from "./chutes/read";
 import { sha256 } from "./crypto";
 import { db, transaction } from "./db";
 import { env, isOfficialProvider } from "./env";
@@ -142,12 +143,14 @@ export async function runSearch(
     }
 
     await setStage(searchId, "reviewing");
-    const { reviewed, unique, unrelated } = reviewRecords(
+    const { reviewed: byRules, unique, unrelated } = reviewRecords(
       seller,
       succeeded.map((x) => ({ seq: x.run.seq, records: x.records })),
       (platform) => (seller.handle ? authorKey(platform, seller.handle) : null),
       startedAt,
     );
+
+    const { reviewed, tone } = await readTone(searchId, seller, byRules, startedAt);
 
     await setStage(searchId, "grouping");
     const { grouped, duplicates } = groupFindings(seller, reviewed, randomUUID);
@@ -171,6 +174,7 @@ export async function runSearch(
         id: "SN13", name: "Bittensor Data Universe (subnet 13), through the Macrocosmos API", netuid: 13,
         endpoint: new URL(e.SN13_BASE_URL).host, testData: !isOfficialProvider(),
       },
+      tone,
       logicVersion: LOGIC_VERSION,
       searchedAt: startedAt.toISOString(),
       generatedAt: new Date().toISOString(),

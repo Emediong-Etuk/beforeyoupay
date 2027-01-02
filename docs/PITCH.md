@@ -1,6 +1,6 @@
 # Pitch and go-to-market summary
 
-**BeforeYouPay shows what people have already posted about an online seller, before you send the money.** It is built on Bittensor subnet 13 (SN13), for Track 3 of the 2026 Bittensor Global Hackathon.
+**BeforeYouPay shows what people have already posted about an online seller, before you send the money.** It is built on Bittensor subnets 13 and 64, for Track 3 of the 2026 Bittensor Global Hackathon.
 
 This page separates what exists today from what is planned. There are no customers, partners or revenue yet.
 
@@ -25,13 +25,15 @@ Warnings are often public before the next buyer pays. They are hard to find and 
 | Asks for good experiences too | Only if you think of it | Yes | Every time |
 | A record you can share and re-check | Screenshots | A page that can change | A report with a SHA-256 hash |
 | Time | Seconds for one query, longer to sort | Seconds | About a minute |
-| Reading tone | You are better at it | Star ratings | Weak. See the [evaluation](EVALUATION.md) |
+| Reading tone | You are better at it | Star ratings | Fair with the model on subnet 64, weak without it. See the [evaluation](EVALUATION.md) |
 
 Searching by hand is fine for one quick look. BeforeYouPay is for the sorting that comes after it.
 
-## Why SN13
+## Why Bittensor
 
 The product needs recent public posts from more than one platform, on demand, for any name. SN13 miners collect them and validators check samples. A small team gets that through one API instead of building and running its own collectors for each platform.
+
+Reading tone needs a language model. Subnet 64 (Chutes) runs open models on independent miners, at a listed price far below one cent per report. It is built in and waits for its key. The [notes](CHUTES_INTEGRATION.md) give the status.
 
 ## Reaching the first users (plan)
 
@@ -55,7 +57,7 @@ The product needs recent public posts from more than one platform, on demand, fo
 | When | Goal | How we will know |
 | --- | --- | --- |
 | First month | Talk to 20 buyers and watch them use it | At least half say that a report changed or confirmed their decision |
-| Months 2 and 3 | Better tone reading, tested by a second subnet or model | At least 70% of real complaints found, up from 3 of 7 |
+| Months 2 and 3 | Prove tone reading on a larger sample with an independent labeller, and in other languages | At least 70% of real complaints found. The first test found 6 of 7 |
 | Months 4 to 6 | Pilot with one payment, escrow or marketplace partner | A partner that uses the API every week |
 
 ## Main risks

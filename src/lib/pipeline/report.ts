@@ -1,3 +1,4 @@
+import type { ToneRequest } from "../chutes/client";
 import type { Platform, SourceRecord } from "../sn13/types";
 import { CATEGORIES, classify, sellerMentions, describe, type Category, type CategoryHit, type Signal } from "./classify";
 import { contentKey, groupDuplicates } from "./dedupe";
@@ -35,6 +36,8 @@ export type ReviewedRecord = {
   signal: Signal;
   categories: CategoryHit[];
   note: string | null;
+  /** What decided the signal and topics. */
+  readBy: "rules" | "chutes";
   relevance: number;
 };
 
@@ -56,6 +59,8 @@ export type Finding = {
   fromSeller: boolean;
   querySeqs: number[];
   duplicates: { url: string | null; publishedAt: string | null }[];
+  /** Missing in reports made before Chutes was added. Those used the word rules only. */
+  readBy?: "rules" | "chutes";
   relevance: number;
 };
 
@@ -87,6 +92,14 @@ export type Processing = {
   queriesFailed: number;
 };
 
+export type ToneSummary = {
+  provider: { id: "SN64"; name: string; netuid: 64; endpoint: string; testData: boolean };
+  version: string;
+  postsSent: number;
+  postsRead: number;
+  requests: ToneRequest[];
+};
+
 export type ReportPayload = {
   schema: "beforeyoupay.report/1";
   reportId: string;
@@ -94,6 +107,8 @@ export type ReportPayload = {
   seller: Seller;
   window: { days: number; from: string; to: string };
   provider: { id: "SN13"; name: string; netuid: 13; endpoint: string; testData: boolean };
+  /** How tone was read. Null when Chutes is not set up. Missing in older reports. */
+  tone?: ToneSummary | null;
   logicVersion: string;
   searchedAt: string;
   generatedAt: string;
@@ -140,9 +155,14 @@ export function reviewRecords(
     }
     const { signal, categories, note } = classify(record, match.fromSeller, mentions);
     const kept = { ...match, status: match.status };
-    reviewed.push({ record, querySeqs, match: kept, signal, categories, note, relevance: relevance(kept, signal, categories, record.publishedAt, now) });
+    reviewed.push({ record, querySeqs, match: kept, signal, categories, note, readBy: "rules", relevance: relevance(kept, signal, categories, record.publishedAt, now) });
   }
   return { reviewed, unique: merged.size, unrelated };
+}
+
+/** Replaces the word rules' answer for one post. The match is never touched. */
+export function applyReading(r: ReviewedRecord, reading: { signal: Signal; categories: CategoryHit[] }, now: Date): ReviewedRecord {
+  return { ...r, ...reading, note: null, readBy: "chutes", relevance: relevance(r.match, reading.signal, reading.categories, r.record.publishedAt, now) };
 }
 
 export type GroupedFinding = { finding: Finding; record: SourceRecord; contentKey: string };
@@ -171,6 +191,7 @@ export function groupFindings(seller: Seller, reviewed: ReviewedRecord[], newId:
         categories: lead.categories,
         summary: describe(lead, lead.match.fromSeller),
         note: lead.note,
+        readBy: lead.readBy,
         match: { status: lead.match.status, reasons: lead.match.reasons, needsReview: lead.match.needsReview },
         fromSeller: lead.match.fromSeller,
         querySeqs: [...new Set([lead, ...duplicates].flatMap((d) => d.querySeqs))].sort((a, b) => a - b),

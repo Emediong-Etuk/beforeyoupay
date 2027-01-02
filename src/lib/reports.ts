@@ -73,6 +73,11 @@ export type Metrics = {
   sn13Requests: number; sn13SuccessRate: number | null; medianQuerySeconds: number | null; cacheHitRate: number | null;
   findings: number; findingsWithLink: number | null; recordsPerReport: number | null; estimatedUsdPerReport: number | null; mismatchReports: number;
   lastSuccessAt: string | null;
+  toneConfigured: boolean;
+  toneRequests: number;
+  toneSuccessRate: number | null;
+  tonePostsRead: number;
+  medianToneSeconds: number | null;
 };
 
 /** Aggregates only. Measured from this deployment's own request log. */
@@ -82,6 +87,7 @@ export async function getMetrics(): Promise<Metrics> {
     `with s as (select * from searches where created_at > now() - make_interval(days => $1)),
           p as (select p.* from provider_requests p join s on s.id = p.search_id),
           live as (select * from p where not cache_hit),
+          t as (select r.* from tone_requests r join s on s.id = r.search_id),
           f as (select f.*, r.url from findings f join reports rp on rp.id = f.report_id join s on s.id = rp.search_id join source_records r on r.id = f.source_record_id)
      select (select count(*)::int from s) searches,
        (select count(*)::int from s where status = 'completed') completed,
@@ -96,6 +102,10 @@ export async function getMetrics(): Promise<Metrics> {
        (select avg((url is not null)::int)::float from f) with_link,
        (select sum(result_count)::float from live) records,
        (select count(*)::int from match_feedback where verdict <> 'same_seller') mismatches,
+       (select count(*)::int from t) tone_requests,
+       (select avg((status = 'success')::int)::float from t) tone_rate,
+       (select sum(accepted)::int from t) tone_posts,
+       (select percentile_cont(0.5) within group (order by latency_ms) from t where status = 'success')::float tone_ms,
        (select max(completed_at) from live where status = 'success') last_success`,
     [days],
   );
@@ -107,5 +117,7 @@ export async function getMetrics(): Promise<Metrics> {
     cacheHitRate: r.cache_rate, findings: r.findings, findingsWithLink: r.with_link, recordsPerReport: perReport,
     estimatedUsdPerReport: perReport === null ? null : (perReport / 1000) * env().SN13_USD_PER_1K_RECORDS,
     mismatchReports: r.mismatches, lastSuccessAt: r.last_success?.toISOString() ?? null,
+    toneConfigured: Boolean(env().CHUTES_API_KEY), toneRequests: r.tone_requests, toneSuccessRate: r.tone_rate, tonePostsRead: r.tone_posts ?? 0,
+    medianToneSeconds: r.tone_ms === null ? null : r.tone_ms / 1000,
   };
 }

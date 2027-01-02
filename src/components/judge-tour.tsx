@@ -19,9 +19,9 @@ function buildSteps(reportId: string | null): Step[] {
           { path: report, target: "manifest", title: "Check it yourself", body: "Every query sent to SN13 is listed. The hash shows that the report is unchanged. It is not a blockchain transaction, and we say so." },
         ]
       : [
-          { path: "/methodology", target: null, title: "How evidence is handled", body: "Queries are balanced between problems and good experiences. Matching and topics use readable rules, explained on this page." },
+          { path: "/methodology", target: null, title: "How evidence is handled", body: "Queries are balanced between problems and good experiences. Matching uses readable rules, explained on this page." },
         ]),
-    { path: "/about", target: "metrics", title: "What SN13 does here", body: "Bittensor subnet 13 supplies every post. These figures come from this deployment's own request log." },
+    { path: "/about", target: "metrics", title: "What the subnets do here", body: "Bittensor subnet 13 supplies every post. These figures come from this deployment's own request log." },
     { path: "/search", target: "search-form", title: "Your turn", body: "Search for a real seller. You will see each stage as the server reaches it, and an honest message if SN13 returns nothing or fails." },
   ];
 }
