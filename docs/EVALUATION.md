@@ -24,6 +24,8 @@ On [24 invented posts](../tests/eval/slang.ts) with slang, sarcasm and Pidgin, Q
 
 **How far to trust this:** 7 complaints and 6 good experiences are very few. The labels are by the same AI assistant that wrote the prompt. The models were reached on Chutes through OpenRouter, with the app's own client code, and the excerpts were the ones in the reports. Posts in other languages were not tested.
 
+**A first look at live results:** in the [sample report](https://beforeyoupay-miya.onrender.com/reports/d48dd075-bf91-4201-ac47-6ccf86ed18b4) about Jumia, we read the start of each post that was called good or bad. Most labels looked right. At least two did not: a post quoting the shop's terms, and one that only says its author once returned something, were both called problems. This was a quick read, not a measured test.
+
 
 ## Final test
 

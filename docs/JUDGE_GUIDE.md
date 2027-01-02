@@ -17,7 +17,7 @@ Open https://beforeyoupay-miya.onrender.com. The free server sleeps when idle, s
 
 ## Questions you may have
 
-**Which subnets does it use?** Subnet 13 finds the posts. Subnet 64 (Chutes) reads their tone once its key is set, and the Technology page shows whether it is connected. Each report says which method read it.
+**Which subnets does it use?** Subnet 13 finds the posts. Subnet 64 (Chutes) reads their tone. The Technology page shows that it is connected. Each report says which method read it.
 
 **Is SN13 essential?** It is the only source of posts. Without it there are no results, and the app says so.
 

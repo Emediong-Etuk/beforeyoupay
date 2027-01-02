@@ -2,9 +2,9 @@
 
 ## Status
 
-**Built and tested, and waiting for credit.** The live site has a key and finds the model, but Chutes refuses its requests because the account has no credit. Until then word rules read tone, and every report says so. The [Technology page](https://beforeyoupay-miya.onrender.com/about) shows the current state.
+**Live since 2 January 2027.** In the sample report all 8 requests succeeded, in about 4 to 5 seconds each, and 144 of 148 answers were accepted. Word rules read the other 4, and the report says so. The [Technology page](https://beforeyoupay-miya.onrender.com/about) shows the current state.
 
-The same client code has been run against models on Chutes through OpenRouter, with fallback to other providers turned off. See the [evaluation](EVALUATION.md). No direct request to Chutes has succeeded yet.
+Before that, the same client code was run against models on Chutes through OpenRouter, with fallback to other providers turned off. See the [evaluation](EVALUATION.md).
 
 ## Why a second subnet
 

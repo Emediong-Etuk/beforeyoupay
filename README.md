@@ -4,7 +4,7 @@
 
 **[Live app](https://beforeyoupay-miya.onrender.com)** · **[Pitch video (1:14)](https://beforeyoupay-miya.onrender.com/videos/pitch.mp4)** · **[Go-to-market summary](docs/PITCH.md)** · 2026 Bittensor Global Hackathon, **Track 3: Build with Bittensor Subnets**
 
-> **Live with real data.** Every post comes from Bittensor subnet 13 (SN13) through the Macrocosmos API. [See a real report](https://beforeyoupay-miya.onrender.com/reports/cf9073e2-9093-4da7-a435-34c9bc0dce16).
+> **Live with real data.** Every post comes from Bittensor subnet 13 (SN13) through the Macrocosmos API. [See a real report](https://beforeyoupay-miya.onrender.com/reports/d48dd075-bf91-4201-ac47-6ccf86ed18b4).
 
 ![Home page of the live app](docs/screenshots/home.png)
 
@@ -12,14 +12,14 @@
 
 No account, key or wallet is needed. The free server sleeps when idle, so the first page can take about a minute.
 
-1. **Do:** open the [sample report](https://beforeyoupay-miya.onrender.com/reports/cf9073e2-9093-4da7-a435-34c9bc0dce16). **See:** 112 real posts about Jumia, a large African online shop, with problems and good experiences counted separately and no score.
+1. **Do:** open the [sample report](https://beforeyoupay-miya.onrender.com/reports/d48dd075-bf91-4201-ac47-6ccf86ed18b4). **See:** 142 real posts about Jumia, a large African online shop, with problems and good experiences counted separately and no score.
 2. **Do:** choose **Details** on a post. **See:** why it was matched, its date, and a link to the original.
 3. **Do:** open the list of queries under **How this report was made**. **See:** 11 live requests to SN13. Nine were answered and two timed out, and the report says so.
 4. **Do:** run the command below. **See:** the same SHA-256 hash as on the report page.
 5. **Do:** [search for a seller yourself](https://beforeyoupay-miya.onrender.com/search). **See:** each stage as the server reaches it, then your own report in about a minute.
 
 ```bash
-curl -s https://beforeyoupay-miya.onrender.com/api/v1/reports/cf9073e2-9093-4da7-a435-34c9bc0dce16/payload | sha256sum
+curl -s https://beforeyoupay-miya.onrender.com/api/v1/reports/d48dd075-bf91-4201-ac47-6ccf86ed18b4/payload | sha256sum
 ```
 
 **Judge tour**, at the bottom of every page, shows the same things on screen. The [judge guide](docs/JUDGE_GUIDE.md) answers likely questions.
@@ -62,7 +62,7 @@ Recorded on the live site on 1 January 2027, with one real search. Only the wait
 
 **Subnet 13 finds the posts. Subnet 64 reads their tone.**
 
-> **Status on 2 January 2027:** subnet 13 is live. Subnet 64 is built and tested, and its key is set, but the Chutes account has no credit yet, so word rules read tone on the live site. The [Technology page](https://beforeyoupay-miya.onrender.com/about) shows the current state.
+> **Status on 2 January 2027:** both subnets are live. In the sample report, subnet 13 answered all 11 queries and subnet 64 answered all 8 requests, reading 144 of the 148 posts sent to it. Word rules read the other 4. The [Technology page](https://beforeyoupay-miya.onrender.com/about) shows the current state.
 
 ```mermaid
 flowchart LR
@@ -92,7 +92,7 @@ A search is an API request, **not a blockchain transaction**, so there is no tra
 | Product design and user experience | [Live app](https://beforeyoupay-miya.onrender.com), [judge guide](docs/JUDGE_GUIDE.md) |
 | Competitive advantage | [Comparison](docs/PITCH.md#why-not-just-search-x-yourself) |
 | Growth and commercialisation | [Pitch](docs/PITCH.md) |
-| Bonus for several subnets | Two subnets in the code. SN13 is live. SN64 counts once the live site shows it as connected |
+| Bonus for several subnets | Two subnets, both live: SN13 finds the posts and SN64 reads their tone |
 
 Official references: [subnet 13](https://bittensor.ai/subnets/13), [documentation](https://datauniverse.macrocosmos.ai/docs/subnet), [API](https://datauniverse.macrocosmos.ai/docs/api/getting-started/), [incentive mechanism](https://datauniverse.macrocosmos.ai/docs/subnet/incentive-mechanism), [source code](https://github.com/macrocosm-os/data-universe).
 
@@ -165,7 +165,7 @@ Tested on 71 hand-labelled posts about two sellers the rules had not seen:
 - **29 of 29** posts shown as a clear match were about the right seller.
 - **3 of 7** real complaints were recognised, and **0 of 6** good experiences. The rest were shown as neutral.
 
-Those are the word rules. On the same posts, the model on subnet 64 recognised **6 of 7** complaints and **4 of 6** good experiences, with no false alarms. The sample is small, and the live site uses the model only once its key is set.
+Those are the word rules. On the same posts, the model on subnet 64 recognised **6 of 7** complaints and **4 of 6** good experiences, with no false alarms. The sample is small, and the live site now uses the model.
 
 Read the posts, not only the counts. [Full evaluation](docs/EVALUATION.md).
 
