@@ -17,7 +17,7 @@ const schema = z.object({
   SN13_BASE_URL: z.preprocess((v) => v || OFFICIAL_SN13_ORIGIN, z.url()),
   CHUTES_API_KEY: text,
   CHUTES_BASE_URL: z.preprocess((v) => v || OFFICIAL_CHUTES_ORIGIN, z.url()),
-  CHUTES_MODELS: z.preprocess((v) => v || "qwen4-35b-a3b,gemma-4-31b-it", z.string()),
+  CHUTES_MODELS: z.preprocess((v) => v || "qwen4-35b-a3b,gemma-4-26b-a4b-it", z.string()),
   CHUTES_TIMEOUT_MS: int(25_000, 500, 60_000),
   CHUTES_DAILY_REQUEST_BUDGET: int(600, 0, 100_000),
   APP_ORIGIN: text,

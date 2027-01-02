@@ -8,17 +8,19 @@ Measured on 1 January 2027 with live SN13 posts, from the deployed app.
 
 Run on 2 January 2027 on the same 71 posts as the [final test](#final-test), with the same labels. The prompt was written before the first run and has not been changed since.
 
-| 46 posts about the seller | Word rules | Qwen4 35B (first choice) | Gemma 4 31B (backup) |
+| 46 posts about the seller | Word rules | Qwen4 35B (first choice) | Gemma 4 26B (backup) |
 | --- | --- | --- | --- |
-| Right label | 33 of 46 | **43 of 46** | 40 of 46 |
-| Real problems found | 3 of 7 | **6 of 7** | 6 of 7 |
-| Called a problem, and really one | 3 of 5 | **6 of 6** | 6 of 6 |
-| Good experiences found | 0 of 6 | **4 of 6** | 5 of 6 |
-| Called good, and really so | 0 of 1 | **4 of 4** | 5 of 9 |
+| Right label | 33 of 46 | **43 of 46** | 38 of 46 |
+| Real problems found | 3 of 7 | **6 of 7** | 7 of 7 |
+| Called a problem, and really one | 3 of 5 | **6 of 6** | 7 of 8 |
+| Good experiences found | 0 of 6 | **4 of 6** | 4 of 6 |
+| Called good, and really so | 0 of 1 | **4 of 4** | 4 of 8 |
 
 On the other 25 posts, which are not about the seller, Qwen called none good or bad. Gemma called two of them good. Qwen gave the same labels in three runs.
 
-On [24 invented posts](../tests/eval/slang.ts) with slang, sarcasm and Pidgin, both models were right on all 24, and the word rules on 11. Those posts were written to be hard for the rules, and that check used a shorter prompt.
+The backup was chosen after seeing these results, among models that Chutes serves directly. Gemma 4 31B (40 of 46) was the first plan, but Chutes does not serve it under that name. Qwen3 30B scored 39 of 46, with 5 false alarms about problems.
+
+On [24 invented posts](../tests/eval/slang.ts) with slang, sarcasm and Pidgin, Qwen4 35B was right on all 24, and the word rules on 11. Those posts were written to be hard for the rules, and that check used a shorter prompt.
 
 **How far to trust this:** 7 complaints and 6 good experiences are very few. The labels are by the same AI assistant that wrote the prompt. The models were reached on Chutes through OpenRouter, with the app's own client code, and the excerpts were the ones in the reports. Posts in other languages were not tested.
 
